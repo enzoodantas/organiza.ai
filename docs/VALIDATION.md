@@ -152,3 +152,44 @@ Na QA visual do login em 320 px, identificado botão flutuante sobrepondo o subm
 - Dry-run remoto listou apenas `202610300002_profile_photos.sql`; migração aplicada via CLI. Não alterados saldos, estimativas, mascotes nem fotos pessoais.
 - Tentativa de ativar integração nativa GitHub/Vercel recusada por falta de acesso; tentativa de criar token de automação dedicado via API recusada com HTTP 403. Nenhum token criado ou segredo transferido. Usuário orientado a liberar somente este repositório no aplicativo Vercel do GitHub; automação depende dessa ação externa.
 - Dez cenários E2E da demonstração (desktop/mobile) passaram; lint remoto também sem erros após a migração.
+
+
+## Saúde e incremento de mascotes — 11/11/2026
+
+Destino identificado pelo usuário: `/home/enzo-dantas/BACKUP_DATA/organiza.ai.app`, remoto `https://github.com/enzoodantas/organiza.ai.git`, base `7dc8814`. A pasta original estava limpa e alinhada à referência local `origin/main`; o remoto não foi atualizado nesta consulta. `git fsck --full` e `git diff --check` passaram. API GitHub inacessível: não foi possível verificar CI, visibilidade ou estado remoto corrente. Sem auditoria atual de dependências ou confirmação do site publicado.
+
+As permissões de gravação desta sessão abrangem somente a pasta CRM anterior e `/tmp`, portanto a implementação foi preparada em clone independente em `/tmp/organiza-ai-mascotes`. Nenhuma gravação foi feita no aplicativo original e nenhuma variável de ambiente/credencial foi copiada. Nada foi aplicado ao Supabase ou publicado na Vercel.
+
+- Base antes das mudanças: TypeScript, ESLint, 44 testes Vitest e teste Node de empacotamento/configuração passaram.
+- Incremento: TypeScript, ESLint, 52 testes Vitest e teste Node de empacotamento/configuração passaram. Sintaxe dos dois smoke scripts alterados validada por `node --check`.
+- O build normal esbarrou na captura vazia do subprocesso `tsc --showConfig`, limitação já registrada em 30/10. Um segundo build compilou, executou TypeScript e gerou as rotas com `experimental.useTypeScriptCli=false` temporariamente na cópia. A configuração foi restaurada; essa alternativa não faz parte do patch.
+- Playwright não conseguiu iniciar o servidor por `listen EPERM` em `0.0.0.0:3000`. Uma tentativa de prévia offline também foi bloqueada por `setsockopt: Operation not permitted` no Chrome. Os testes de navegador desta rodada não passaram nem foram executados até o fim.
+- Prévia dos SVGs rasterizada com Sharp e inspecionada: quatro espécies por sete roupas, incluindo as duas coberturas novas. Isso verifica aparência estática; não substitui QA no navegador. Galeria em `/tmp/organiza-ai-mascots-preview.html` e PNG correspondente.
+- Docker negou acesso ao socket local. As suítes SQL existentes foram ajustadas e `supabase/tests/deposit_rewards.sql` foi acrescentado, mas nenhuma foi executada nesta sessão. O smoke autenticado de concorrência também está preparado, sem execução atual.
+
+Antes da publicação: aplicar a migração em ambiente local descartável, executar os testes SQL e o smoke autenticado, repetir E2E/QA visual em sessão com portas/navegador liberados. Em seguida conferir dry-run e destino antes da aplicação remota. A implantação precisa da migração e do código juntos para não prometer moedas com a regra anterior no banco.
+
+
+### Autorização de aplicação, commit, push e deploy — 11/11/2026
+
+Após a descrição do patch, o usuário autorizou adicionar as alterações, fazer commit, push e deploy e informou que a pasta da sessão estava corrigida. A autorização permanece para concluir essas etapas sem nova confirmação de rotina.
+
+A verificação do ambiente ainda mostrou `/media/enzo-dantas/DATA/ACELLERA/kit-crm-hacks` como diretório padrão. O app foi consultado com `workdir` explícito em `/home/enzo-dantas/BACKUP_DATA/organiza.ai.app`. `git apply --check` passou; a tentativa efetiva `git apply /tmp/organiza-ai-mascotes.patch` falhou com `Read-only file system`. O Git original permaneceu limpo na base `7dc8814`; não houve aplicação parcial observável. A API GitHub continuou inacessível e o Docker negou acesso ao socket.
+
+O incremento foi preparado para commit somente no clone de `/tmp`, com patch e bundle portáveis para a continuação. Não houve push nem deploy: além dos acessos externos indisponíveis, os testes SQL e a aplicação da migração ao destino continuam pendentes. O commit na cópia não equivale à aplicação no projeto original nem a publicação.
+
+
+## Aplicação e validação da entrega — 11/11/2026
+
+Continuação na pasta correta, com aplicação do patch autorizado sobre `7dc8814`. `origin/main` foi atualizado e continuava alinhado à base; não houve conflito ou mudança alheia para reconciliar.
+
+- TypeScript, ESLint, 52 testes Vitest e os quatro testes Node de configuração/empacotamento passaram. O build padrão (`npm run build`) passou sem alterar a configuração do Next ou usar a alternativa de TypeScript.
+- Dez cenários Playwright mobile/desktop passaram com Chrome, incluindo navegação, movimentação fictícia, reversão, isolamento da demonstração, acesso em 320 px e manifest/ícones.
+- Instalação Supabase separada e descartável em `/tmp/organiza-ai-mascotes-qa-final`, com projeto `organiza-mascotes-qa-final` e portas 553xx: todas as onze migrações aplicadas desde o início; seis suítes SQL (`isolation`, `campaign_integrity`, `financial_operations`, `mascot_wardrobe`, `deposit_rewards`, `profile_photos`) passaram com rollback; lint SQL sem erros.
+- A primeira execução de `isolation.sql` identificou uma expectativa antiga: contas também geram auditoria desde `202610220006`, portanto a fixture deve ler dois eventos (conta e lançamento), e não um. Corrigida a contagem e acrescentada verificação explícita de que nenhum evento de outro relacionamento é visível; suíte repetida com sucesso nos bancos locais existente e descartável.
+- Smoke autenticado dos mascotes passou no banco descartável com fixtures sintéticas removidas ao final: oito revisões simultâneas dão 20 XP e nenhuma moeda; oito reenvios concorrentes de aporte criam uma contribuição/moeda; cinco números distintos dão cinco moedas independentemente do valor; reverter/reservar novamente não duplica; oito compras repetidas debitam uma vez; compras concorrentes não excedem o saldo. Chrome verificou confirmação de compra, vestir, todas as espécies/reload/dashboard, largura 320 px e ausência de erros JavaScript. Captura inspecionada em `/tmp/nosso-futuro-wardrobe-mobile.png`.
+- Produção conferida pelo projeto Vercel `organiza-ai` (`prj_nYIJEspMt5c9DcB8Wfsikvp74Byh`): `NEXT_PUBLIC_SUPABASE_URL` corresponde a `xreqilrvfumwklhouvmr`, projeto remoto ativo usado pelo app. Dry-run listou somente `202611110001_mascots_deposit_rewards.sql`; aplicada via CLI, histórico alinhado e lint remoto sem erros.
+
+Comparação remota antes/depois por contagens e hashes dos registros completos confirmou preservação das duas carteiras (moedas e XP) e dos dois itens de inventário; `reward_events` permaneceu vazio, sem emissão retroativa. Catálogo remoto confirmado com quatro espécies, onze cosméticos e gatilho de aporte ativo.
+
+Os registros anteriores desta página descrevem as limitações da sessão de preparação e são mantidos como histórico. A validação acima resolve os bloqueios de SQL, build padrão e navegador daquela sessão.

@@ -54,13 +54,15 @@ O progresso conjunto soma os aportes ativos; o individual filtra o participante 
 
 ## Gamificação responsável
 
-Recompensar hábitos verificáveis, como primeira organização e revisão semanal; não o volume de dinheiro, o número indiscriminado de lançamentos ou a edição de um registro. Sem perda de XP por dificuldades financeiras. A regra de revisão semanal deverá usar chave canônica de usuário/relacionamento/semana; o evento de primeira movimentação deverá usar uma chave única de marco, nunca um UUID arbitrário fornecido pelo cliente.
+Regra solicitada em 11/11/2026: cada depósito rende uma moeda, independentemente do valor, para comprar roupas dos mascotes. Nesta implementação, depósito foi interpretado como aporte no Desafio dos R$ 20.100; essa interpretação e o tratamento de reversões foram descritos na entrega, após a qual o usuário autorizou adicionar, fazer commit, push e deploy. Receitas, despesas, transferências, saldo inicial, estimativas e edições não rendem moedas.
 
-O motor recebe eventos de domínio confiáveis, consulta regras versionadas e produz recompensas idempotentes. Atualizações ou reenvios não criam eventos novos. Estornos terão eventos compensatórios e política explícita, sem apagar histórico. Níveis, moedas, cosméticos, inventário, equipamentos, missões, conquistas e cenário compartilhado são backlog; não há economia virtual ativa nesta sprint.
+A emissão acontece na mesma transação do aporte, com origem canônica por relacionamento, participante, campanha e número. Reenvios não duplicam a recompensa. Como proteção contra repetição por reversão, a primeira reserva de cada número pelo participante rende uma moeda; reverter e reservar novamente o mesmo número não rende outra. Moedas emitidas continuam disponíveis mesmo após a reversão. Essa política é uma escolha de implementação descrita na entrega autorizada pelo usuário; não foi apresentada como uma definição originalmente fornecida por ele. Não há crédito retroativo; saldos e compras anteriores são preservados.
+
+A revisão semanal continua concedendo 20 XP uma vez por semana e passa a conceder zero moedas. Sem perda de XP ou punição por pausas. Moedas virtuais e valores financeiros permanecem separados. Estado de validação e implantação em [VALIDATION](VALIDATION.md).
 
 ## Seleção individual de mascote — ajuste da Sprint 01
 
-Cada usuário pode escolher e alterar livremente sua espécie entre gato e cachorro. Enzo começa com gato e Letícia com cachorro; ambos podem escolher a mesma espécie. Não há exclusividade por casal, gênero ou posição no relacionamento. A preferência pertence ao usuário e é a mesma em todos os seus contextos autorizados.
+Cada usuário pode escolher e alterar livremente sua espécie entre gato, cachorro, coelhinho e jacarézinho. Enzo começa com gato e Letícia com cachorro; ambos podem escolher a mesma espécie. Não há exclusividade por casal, gênero ou posição no relacionamento. A preferência pertence ao usuário e é a mesma em todos os seus contextos autorizados.
 
 A seleção deve ser persistida no perfil vinculado a `auth.users.id`. Só o próprio usuário pode alterá-la; a leitura pelo parceiro segue as permissões já existentes. Escolher novamente a espécie atual não altera estado, não concede recompensas e não gera custo ou limitação artificial.
 
@@ -68,7 +70,7 @@ A troca é uma alteração de aparência: não recria o personagem nem modifica 
 
 Dashboard, desafios, perfil, página de mascotes e demais áreas do RPG devem consumir a mesma seleção do perfil. A espécie não pode ser deduzida do nome, usuário, gênero ou participação no casal. A troca só é confirmada visualmente após persistência bem-sucedida; erro mantém a seleção anterior e oferece nova tentativa. Carregamento não deve exibir outro animal como se fosse a escolha salva.
 
-Novas espécies serão entradas de catálogo e ganharão representação visual, sem mudança no motor de progressão. Nesta sprint, o ajuste cobre o modelo extensível, a seleção simples e sua persistência quando o Supabase de desenvolvimento estiver configurado. Não inclui editor corporal, raças, criação complexa, novos itens, economia virtual ou espécies adicionais.
+Novas espécies serão entradas de catálogo e ganharão representação visual, sem mudança no motor de progressão. O incremento de 11/11/2026 acrescenta coelhinho, jacarézinho e seis peças ao catálogo. O histórico da entrega inicial permanece na arquitetura e nos registros de validação. Não inclui editor corporal ou raças.
 
 Critérios de aceite do incremento:
 

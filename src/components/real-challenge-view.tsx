@@ -86,7 +86,7 @@ export function RealChallengeView({ relationshipId, userId, names,
       await refresh();
       request.current = null;
       setSelected("");
-      setNotice(`Número ${number} reservado. O dinheiro continua na conta e o saldo livre foi atualizado.`);
+      setNotice(`Número ${number} reservado. O dinheiro continua na conta e o saldo livre foi atualizado. A primeira reserva deste número por você rende 1 moeda para seu mascote.`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível reservar.");
     } finally { setBusy(false); }
@@ -111,6 +111,7 @@ export function RealChallengeView({ relationshipId, userId, names,
       <div className="goal-value"><strong>{moneyFromCents(saved)}</strong><span>de {moneyFromCents(challengeTotalCents)}</span></div>
       <Progress value={Number(saved) / challengeTotalCents * 100} label="Progresso conjunto" />
       <div className="participant-progress">{Object.entries(names).map(([id, name]) => <span key={id}>{name}: <strong>{moneyFromCents(active.filter(item => item.participant_id === id).reduce((sum, item) => sum + BigInt(item.amount_cents), 0n))}</strong></span>)}<span>{activeSlots.size}/200 números</span></div>
+      <p className="prepared-note mt-4">Cada novo aporte rende 1 moeda para seu mascote, independentemente do valor. <Link className="underline" href="/mascotes">Ver guarda-roupa</Link>. Cada número rende uma moeda por pessoa; reverter e reservar novamente não duplica a recompensa.</p>
       <p className="footnote">Reservar não cria uma receita nem retira dinheiro da conta. O valor é descontado do saldo livre em <Link href="/financas">Finanças</Link>.</p>
     </section>
     {error && <p role="alert" className="form-error mt-6">{error}</p>}

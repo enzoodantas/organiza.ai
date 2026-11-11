@@ -12,6 +12,7 @@ insert into public.accounts(id, relationship_id, owner_id, name, scope)
 values ('43000000-0000-0000-0000-000000000001', '42000000-0000-0000-0000-000000000001', null, 'Conta teste', 'shared');
 insert into public.campaigns(id, relationship_id, name, target_cents)
 values ('44000000-0000-0000-0000-000000000001', '42000000-0000-0000-0000-000000000001', 'Grade teste', 2010000);
+select set_config('request.jwt.claim.sub', '41000000-0000-0000-0000-000000000001', true);
 insert into public.contributions(id, relationship_id, campaign_id, participant_id, source_account_id, slot, amount_cents, idempotency_key)
 values ('45000000-0000-0000-0000-000000000001', '42000000-0000-0000-0000-000000000001', '44000000-0000-0000-0000-000000000001', '41000000-0000-0000-0000-000000000001', '43000000-0000-0000-0000-000000000001', 20, 2000, gen_random_uuid());
 do $$

@@ -130,6 +130,7 @@ try {
     await remove("relationships", "id", relationshipId);
   }
   if (userId) {
+    for (const table of ["mascot_inventory", "mascot_reviews", "mascot_wallets"]) await remove(table, "user_id", userId);
     await remove("profiles", "id", userId);
     const { error } = await admin.auth.admin.deleteUser(userId);
     if (error) throw new Error(`Falha ao remover conta sintética: ${error.code}`);

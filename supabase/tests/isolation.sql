@@ -21,7 +21,10 @@ select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002'
 do $$ begin
  if (select count(*) from public.financial_entries) <> 1 then raise exception 'RLS: parceiro deve ler apenas seu tenant'; end if;
  if (select count(*) from public.profiles) <> 2 then raise exception 'RLS: vazamento de perfis'; end if;
- if (select count(*) from public.audit_events) <> 1 then raise exception 'RLS: vazamento de auditoria'; end if;
+ -- Account creation and the financial entry each create one audit event.
+ if (select count(*) from public.audit_events) <> 2
+   or exists(select 1 from public.audit_events where relationship_id <> '20000000-0000-0000-0000-000000000001')
+ then raise exception 'RLS: vazamento de auditoria'; end if;
  if exists(select 1 from public.accounts where relationship_id='20000000-0000-0000-0000-000000000002') then raise exception 'RLS: vazamento de conta'; end if;
  begin
   insert into public.relationship_members(relationship_id,user_id) values('20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000002');

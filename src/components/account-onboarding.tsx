@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { browserClient } from "@/lib/supabase/client";
 import type { AppDatabase } from "@/lib/supabase/types";
 import { Button } from "./ui/button";
+import { mascotNames, mascotSpecies, parseMascotSpecies } from "@/domain/mascots";
 
 type Invitation = {
   id: string;
@@ -77,11 +78,11 @@ export function AccountOnboarding({ email, profile, relationship, members, invit
       <p className="muted mt-3">Escolha o nome exibido e seu mascote. Cada pessoa cria o próprio perfil.</p>
       <form className="form-stack" onSubmit={submitProfile}>
         <label>Seu nome<input name="profile_name" maxLength={80} required autoComplete="name" /></label>
-        <label>Seu mascote<select name="chosen_mascot" defaultValue="cat"><option value="cat">Gato</option><option value="dog">Cachorro</option></select></label>
+        <label>Seu mascote<select name="chosen_mascot" defaultValue="cat">{mascotSpecies.map(species => <option key={species} value={species}>{mascotNames[species]}</option>)}</select></label>
         <Button disabled={pending}>{pending ? "Salvando…" : "Criar meu perfil"}</Button>
       </form>
     </> : <>
-      <p className="mt-3"><strong>{profile.display_name}</strong> · mascote: {profile.mascot === "dog" ? "cachorro" : "gato"}</p>
+      <p className="mt-3"><strong>{profile.display_name}</strong> · mascote: {mascotNames[parseMascotSpecies(profile.mascot)].toLocaleLowerCase("pt-BR")}</p>
       {received.map((invitation) => <div key={invitation.id} className="mt-6 rounded-xl border border-border p-5">
         <h2>Convite de {invitation.other_name}</h2>
         <p className="muted mt-3">Você foi convidado para “{invitation.relationship_name}”. Aceite apenas se deseja compartilhar este espaço financeiro com essa pessoa.</p>

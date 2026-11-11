@@ -28,9 +28,9 @@ Abrir http://localhost:3000, especialmente para autenticação (o mesmo host dev
 - Sem login: explorar o início, finanças e desafio fictícios, sem persistência.
 - Com login e vínculo: conferir contas/saldo livre, registrar e reverter receitas/despesas/transferências em `/financas` e reservar/reverter números em `/desafios`.
 - Perfil e Minha conta: salvar, trocar ou remover sua foto privada e consultar o vínculo. O seletor de participante fictício existe apenas na demonstração.
-- Mascotes: escolha persistente de gato/cachorro, cinco roupas e chapéus, compras/equipamentos com moedas virtuais e revisão semanal (+5 moedas, +20 XP).
+- Mascotes: escolha persistente de gato, cachorro, coelhinho e jacarézinho, com onze roupas e chapéus. Cada novo aporte elegível no Desafio rende uma moeda, independentemente do valor; revisão semanal rende apenas +20 XP. Migração: `202611110001_mascots_deposit_rewards.sql`. Detalhes em [MASCOTS](docs/MASCOTS.md).
 
-O atalho Registrar está disponível no celular. Moedas virtuais e XP vêm da revisão semanal autodeclarada do planejamento; roupas são cosméticas e não usam dinheiro real. Voz, IA, notificações, Realtime e operações offline não estão implementados.
+O atalho Registrar está disponível no celular. Moedas virtuais vêm dos novos aportes no Desafio; XP vem da revisão semanal autodeclarada do planejamento; roupas são cosméticas e não usam dinheiro real. Voz, IA, notificações, Realtime e operações offline não estão implementados.
 
 ## Supabase de desenvolvimento
 

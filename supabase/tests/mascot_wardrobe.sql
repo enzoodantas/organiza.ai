@@ -26,7 +26,13 @@ insert into public.monthly_plan_items(relationship_id,owner_id,kind,label,amount
 do $$ begin
   if not public.complete_mascot_review() then raise exception 'Missing reward'; end if;
   if public.complete_mascot_review() then raise exception 'Duplicate reward'; end if;
-  if (select coins <> 5 or xp <> 20 from public.mascot_wallets where user_id = auth.uid()) then raise exception 'Wrong reward'; end if;
+  if (select coins <> 0 or xp <> 20 from public.mascot_wallets where user_id = auth.uid()) then raise exception 'Wrong reward'; end if;
+end $$;
+reset role;
+-- Synthetic purchase credit, independent of weekly XP. Deposit issuance has its own test.
+update public.mascot_wallets set coins=5 where user_id='71000000-0000-0000-0000-000000000001';
+set local role authenticated;
+do $$ begin
   begin
     perform public.buy_mascot_item('overalls');
     raise exception 'Overspending allowed';
@@ -39,6 +45,8 @@ do $$ begin
   if public.buy_mascot_item('sweater_sage') then raise exception 'Duplicate purchase'; end if;
   if (select coins <> 0 from public.mascot_wallets where user_id = auth.uid()) then raise exception 'Wrong debit'; end if;
   perform public.equip_mascot_item('sweater_sage',true);
+  perform public.select_mascot('rabbit');
+  perform public.select_mascot('alligator');
   perform public.select_mascot('dog');
   if not exists(select 1 from public.mascot_inventory where user_id=auth.uid() and item_id='sweater_sage' and equipped) then raise exception 'Species lost equipment'; end if;
   begin

@@ -32,6 +32,11 @@ describe("campanha e reversões", () => {
   it.each([0, 201, 1.5, NaN])("nega número inválido %s", number => expect(() => contribute([], number, "a", "1", "today")).toThrow());
 });
 describe("motor de recompensas", () => {
-  it("deduplica a mesma origem canônica", () => { const reward = evaluateReward("weekly_review", "a:2026-W43", []); expect(reward?.xp).toBe(20); expect(evaluateReward("weekly_review", "a:2026-W43", [reward!.key])).toBeNull(); });
-  it("permite regras configuradas sem dependência da UI ou dinheiro real", () => expect(evaluateReward("first_entry", "a:first", [], [{ event: "first_entry", xp: 3, coins: 1 }])).toMatchObject({ xp: 3, coins: 1 }));
+  it("deduplica a mesma origem canônica", () => { const reward = evaluateReward("weekly_review", "a:2026-W43", []); expect(reward).toMatchObject({ xp: 20, coins: 0 }); expect(evaluateReward("weekly_review", "a:2026-W43", [reward!.key])).toBeNull(); });
+  it("concede uma moeda por origem de aporte e deduplica reenvios", () => {
+    const reward = evaluateReward("challenge_deposit", "a:campaign:1", []);
+    expect(reward).toMatchObject({ xp: 0, coins: 1 });
+    expect(evaluateReward("challenge_deposit", "a:campaign:1", [reward!.key])).toBeNull();
+    expect(evaluateReward("challenge_deposit", "a:campaign:200", [reward!.key])).toMatchObject({ coins: 1 });
+  });
 });
