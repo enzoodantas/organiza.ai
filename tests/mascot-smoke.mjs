@@ -165,6 +165,18 @@ try {
   await preview.locator('[data-outfit="dress_rapunzel"]').waitFor();
   await page.getByRole("button", { name: "Voltar ao meu visual", exact: true }).click();
   await preview.locator('[data-headwear="braid_rapunzel"]').waitFor();
+  await checked(admin.from("mascot_wallets").update({ coins: prices.get("mickey_ears") }).eq("user_id", uid));
+  await page.reload();
+  await page.getByText("Chapéus e cabelos", { exact: true }).click();
+  await page.getByRole("button", { name: "Experimentar Orelhinhas do Mickey", exact: true }).click();
+  await page.getByRole("button", { name: "Comprar Orelhinhas do Mickey", exact: true }).click();
+  await page.getByRole("button", { name: "Confirmar compra Orelhinhas do Mickey", exact: true }).click();
+  await page.getByRole("button", { name: "Vestir Orelhinhas do Mickey", exact: true }).click();
+  await page.getByRole("button", { name: "Guardar Orelhinhas do Mickey", exact: true }).waitFor();
+  await page.reload();
+  await preview.locator('[data-headwear="mickey_ears"]').waitFor();
+  await preview.locator('[data-outfit="dress_rapunzel"]').waitFor();
+  assert.equal(await preview.locator('[data-headwear="braid_rapunzel"]').count(), 0);
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

@@ -9,7 +9,7 @@ export function Mascot({ animal, className = "", name, items = [] }: { animal: M
   const body = cat ? "#d3b58d" : rabbit ? "#e6d8ce" : alligator ? "#79a581" : fox ? "#cd8150" : "#c9956a";
   const face = cat ? "#e4cba9" : rabbit ? "#f2e8de" : alligator ? "#a0c59a" : fox ? "#e49a60" : "#ddb38b";
   const coversPaws = items.some(item => ["dress_belle", "suit_wolverine", "mickey_classic", "dress_rapunzel"].includes(item));
-  const hasHeadwear = items.some(item => ["sun_hat", "party_hat", "beret_sage", "beanie_rose", "braid_rapunzel"].includes(item));
+  const hasHeadwear = items.some(item => ["sun_hat", "party_hat", "beret_sage", "beanie_rose", "braid_rapunzel", "mickey_ears"].includes(item));
   const sweater = items.includes("sweater_sage") ? "#81a58a" : items.includes("sweater_rose") ? "#c88c94" : null;
   return <svg viewBox="0 0 160 160" role="img" aria-label={`Mascote ${mascotNames[animal].toLocaleLowerCase("pt-BR")}${name ? ` de ${name}` : ""}`} className={className}>
     <ellipse cx="80" cy="144" rx="46" ry="7" fill="#d9dfcd" />
@@ -40,6 +40,14 @@ export function Mascot({ animal, className = "", name, items = [] }: { animal: M
     {alligator ? <><rect x="29" y="76" width="102" height="29" rx="14" fill="#bbd3a4" /><path d="M43 93Q80 107 117 93" fill="none" stroke="#47745c" strokeWidth="2" /><path d="m52 97 4 7 4-5m40 0 4 5 4-7" fill="#fff5df" /><circle cx="49" cy="84" r="2" fill="#47745c" /><circle cx="111" cy="84" r="2" fill="#47745c" /></> : <ellipse cx="80" cy="87" rx="22" ry="15" fill="#f7e9d5" />}
     <path d="M56 70q5-6 10 0m28 0q5-6 10 0" stroke="#433a31" strokeWidth="3.5" fill="none" strokeLinecap="round" />
     {!alligator && <><path d="m75 80 5 5 5-5Z" fill={rabbit ? "#c88c94" : "#584337"} /><path d="M80 85v5m-7 0q7 7 14 0" fill="none" stroke="#584337" strokeWidth="2" strokeLinecap="round" />{rabbit && <><path d="M76 94H84V101H76Z" fill="white" /><path d="M80 95V100" stroke="#d6c8bd" /><circle cx="48" cy="83" r="6" fill="#e6b9bd" /><circle cx="112" cy="83" r="6" fill="#e6b9bd" /></>}</>}
+    {items.includes("mickey_ears") && (
+      <g data-headwear="mickey_ears">
+        <path d="M43 52C45 15 115 15 117 52" fill="none" stroke="#302e36" strokeWidth="7" strokeLinecap="round" />
+        <circle cx="48" cy="25" r="18" fill="#302e36" />
+        <circle cx="112" cy="25" r="18" fill="#302e36" />
+        <path d="M37 22q2-7 9-8m55 8q2-7 9-8" fill="none" stroke="#55505c" strokeWidth="2.8" strokeLinecap="round" />
+      </g>
+    )}
     {items.includes("braid_rapunzel") && <RapunzelBraid />}
   </svg>;
 }

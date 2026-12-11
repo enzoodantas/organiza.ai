@@ -39,7 +39,7 @@ Em 30/10/2026 a revisão emitia 5 moedas e 20 XP, com cinco peças e duas espéc
 
 ## Raposinha, fantasias e lelecoins — 11/12/2026
 
-Raposinha com cauda clara, orelhas pontudas e focinho creme, desenhada no SVG existente. As cinco espécies podem vestir a Roupa do Mickey (14 lelecoins), o Vestido da Bela (16), o Traje do Wolverine (17) e o Vestido da Rapunzel (18). A Trança da Rapunzel (15) ocupa o mesmo espaço de um chapéu e pode ser combinada com um vestido.
+Raposinha com cauda clara, orelhas pontudas e focinho creme, desenhada no SVG existente. As cinco espécies podem vestir a Roupa do Mickey (14 lelecoins), o Vestido da Bela (16), o Traje do Wolverine (17) e o Vestido da Rapunzel (18). A Trança da Rapunzel (15) e as Orelhinhas do Mickey (19) ficam em Chapéus e cabelos. Cada acessório pode ser combinado com qualquer roupa.
 
 Ao adicionar peças, escolha um preço em lelecoins que ainda não esteja no catálogo. Reserve os valores mais altos para as fantasias e acessórios que têm mais detalhes. O banco garante preços distintos e aplica o valor vigente a novas compras.
 

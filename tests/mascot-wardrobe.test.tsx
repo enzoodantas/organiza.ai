@@ -27,6 +27,9 @@ describe("mascotes e economia virtual", () => {
     rerender(<Mascot animal="fox" items={["dress_rapunzel", "sun_hat"]} />);
     expect(container.querySelector('[data-outfit="dress_rapunzel"]')).toBeInTheDocument();
     expect(container.querySelector('[data-headwear="braid_rapunzel"]')).not.toBeInTheDocument();
+    rerender(<Mascot animal="fox" items={["mickey_ears"]} />);
+    expect(container.querySelector('[data-headwear="mickey_ears"]')).toBeInTheDocument();
+    expect(container.querySelector('path[d^="M48 102Q80 93 112 102"]')).not.toBeInTheDocument();
   });
 
   it.each(mascotSpecies)("identifica %s e seu dono sem confundir espécies", animal => {

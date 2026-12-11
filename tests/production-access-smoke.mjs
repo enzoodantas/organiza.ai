@@ -59,6 +59,7 @@ try {
       await page.getByRole("button", { name: "Experimentar Vestido da Rapunzel", exact: true }).waitFor();
       await page.getByText("Chapéus e cabelos", { exact: true }).click();
       await page.getByRole("button", { name: "Experimentar Trança da Rapunzel", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Experimentar Orelhinhas do Mickey", exact: true }).waitFor();
       await page.locator(".lelecoin-balance").waitFor();
       await page.goto(origin + "/desafios");
       await page.getByRole("button", { name: "Confirmar número", exact: true }).waitFor();
