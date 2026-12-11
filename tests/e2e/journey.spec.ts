@@ -21,9 +21,22 @@ test("cada mascote recebe carinho e mostra corações temporários", async ({ pa
   await expect(dogHearts).toHaveCount(0);
 
   await page.goto("/mascotes");
+  if (isMobile) await page.setViewportSize({ width: 430, height: 932 });
   const fox = page.getByRole("button", { name: "Fazer carinho no mascote raposinha" });
-  await fox.click();
+  await fox.scrollIntoViewIfNeeded();
+  const card = page.locator(".mascot-profile").filter({ has: fox });
+  const badge = card.getByText("PRÉVIA DO GUARDA-ROUPA");
+  const foxBox = (await fox.boundingBox())!;
+  const cardBox = (await card.boundingBox())!;
+  const badgeBox = (await badge.boundingBox())!;
+  expect(Math.abs(foxBox.x + foxBox.width / 2 - cardBox.x - cardBox.width / 2)).toBeLessThan(1);
+  expect(foxBox.y).toBeGreaterThanOrEqual(badgeBox.y + badgeBox.height);
+
+  if (isMobile) await fox.tap();
+  else await fox.click();
   await expect(fox.locator(".mascot-hearts span:visible")).toHaveCount(1);
+  expect(await fox.boundingBox()).toEqual(foxBox);
+  expect(await card.boundingBox()).toEqual(cardBox);
 });
 
 test("navegação e registro financeiro fictício", async ({ page }) => {

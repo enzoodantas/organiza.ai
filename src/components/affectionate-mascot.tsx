@@ -13,7 +13,7 @@ export function AffectionateMascot({ className, ...mascot }: ComponentProps<type
   function showHearts() {
     clearTimeout(reset.current);
     setBurst(previous => previous + 1);
-    reset.current = setTimeout(() => setBurst(0), 1150);
+    reset.current = setTimeout(() => setBurst(0), 750);
   }
 
   const label = mascot.name

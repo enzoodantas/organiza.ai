@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MascotWardrobe } from "@/components/mascot-wardrobe";
 import { Mascot } from "@/components/mascot";
@@ -71,6 +71,19 @@ describe("mascotes e economia virtual", () => {
     expect(screen.getByRole("link", { name: "Abrir guarda-roupa" })).toHaveAttribute("href", "/mascotes/guarda-roupa");
     expect(screen.getByText("lelecoins")).toBeVisible();
     expect(screen.queryByRole("button", { name: /Experimentar/ })).not.toBeInTheDocument();
+  });
+
+  it("coloca o mascote da conta ativa primeiro para as duas pessoas", () => {
+    const partner = { id: "synthetic-b", display_name: "Segunda pessoa", mascot: "cat" as const, items: [] };
+    const people = [props.people[0]!, partner];
+    const { rerender } = render(<MascotWardrobe {...props} userId={partner.id} people={people} />);
+    const cards = screen.getAllByRole("button", { name: /Fazer carinho no mascote de/ });
+    expect(cards[0]).toHaveAccessibleName("Fazer carinho no mascote de Segunda pessoa");
+    expect(within(cards[0]!.closest("section")!).getByRole("link", { name: "Abrir guarda-roupa" })).toBeVisible();
+    expect(within(cards[1]!.closest("section")!).queryByRole("link", { name: "Abrir guarda-roupa" })).toBeNull();
+
+    rerender(<MascotWardrobe {...props} people={people} />);
+    expect(screen.getAllByRole("button", { name: /Fazer carinho no mascote de/ })[0]).toHaveAccessibleName("Fazer carinho no mascote de Pessoa fictícia");
   });
 
   it("organiza categorias e mostra somente as peças do usuário quando solicitado", () => {

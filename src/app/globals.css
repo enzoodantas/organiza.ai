@@ -165,9 +165,13 @@ footer { max-width:1260px;margin:auto;padding:20px 46px 28px;border-top:1px soli
 .mascot-affection>svg { display:block; width:100%; height:auto; }
 .mascot-affection:is(.hero-cat,.hero-dog) { position:absolute; }
 .mascot-affection:focus-visible { z-index:2; outline-offset:0; }
+.mascot-profile>.mascot-affection { display:block; }
+@media (max-width:600px) {
+  .mascot-profile>.mascot-affection { max-width:184px; margin:10px auto; }
+}
 .mascot-hearts {
   position:absolute;
-  top:29%;
+  top:25%;
   left:50%;
   pointer-events:none;
 }
@@ -176,16 +180,16 @@ footer { max-width:1260px;margin:auto;padding:20px 46px 28px;border-top:1px soli
   line-height:1;
   font-size:var(--heart-size);
   color:var(--heart-color);
-  animation:mascot-heart-rise 850ms var(--heart-delay) ease-out both;
+  animation:mascot-heart-rise 560ms var(--heart-delay) ease-out both;
 }
-.mascot-hearts>span:nth-child(1) { --heart-drift:-1.05em; --heart-rise:-1.9em; --heart-delay:0ms; --heart-size:19px; --heart-color:#b94d68; }
-.mascot-hearts>span:nth-child(2) { --heart-drift:-.14em; --heart-rise:-2.25em; --heart-delay:110ms; --heart-size:24px; --heart-color:#cb5973; }
-.mascot-hearts>span:nth-child(3) { --heart-drift:1.12em; --heart-rise:-1.73em; --heart-delay:200ms; --heart-size:17px; --heart-color:#dc8191; }
+.mascot-hearts>span:nth-child(1) { --heart-offset:-.85em; --heart-rise:-1.3em; --heart-delay:0ms; --heart-size:16px; --heart-color:#b94d68; }
+.mascot-hearts>span:nth-child(2) { --heart-offset:0em; --heart-rise:-1.6em; --heart-delay:60ms; --heart-size:20px; --heart-color:#cb5973; }
+.mascot-hearts>span:nth-child(3) { --heart-offset:.85em; --heart-rise:-1.2em; --heart-delay:120ms; --heart-size:15px; --heart-color:#dc8191; }
 
 @keyframes mascot-heart-rise {
-  0% { opacity:0; transform:translate(-50%,0) scale(.6); }
+  0% { opacity:0; transform:translate(calc(-50% + var(--heart-offset)),0); }
   25% { opacity:1; }
-  100% { opacity:0; transform:translate(calc(-50% + var(--heart-drift)),var(--heart-rise)) scale(1.08); }
+  100% { opacity:0; transform:translate(calc(-50% + var(--heart-offset)),var(--heart-rise)); }
 }
 
 @media (prefers-reduced-motion:reduce) {
