@@ -7,7 +7,7 @@ import { challengeTotalCents } from "@/domain/challenge";
 import { moneyFromCents } from "@/domain/finance";
 import { type AccountPosition, type FinancialEntry, type NumberContribution, localToday } from "@/lib/finance/records";
 import { Button } from "./ui/button";
-import { Mascot } from "./mascot";
+import { AffectionateMascot } from "./affectionate-mascot";
 import { PageHeading, Progress } from "./primitives";
 import type { MascotPerson } from "@/lib/mascots";
 
@@ -31,7 +31,7 @@ export function RealDashboard({ positions, entries, contributions, people = [] }
     <PageHeading eyebrow="NOSSA JORNADA COMEÇA AQUI" title="Cuidar do hoje. Sonhar a dois." description="Seu resumo financeiro salvo no seu espaço." />
     <section className="hero-card">
       <div className="hero-copy"><span className="soft-tag"><Heart size={13} /> NOSSO GRANDE PLANO</span><h2>O próximo capítulo<br />é construído juntos.</h2><p>Pequenos passos reais para o nosso futuro.</p><Button asChild><Link href="/desafios">Cuidar da nossa meta <ArrowUpRight size={17} /></Link></Button></div>
-      <div className="hero-scene"><div className="scene-sun" /><div className="scene-hill" /><div className="scene-house"><span>♡</span></div>{people.slice(0, 2).map((person, index) => <Mascot key={person.id} animal={person.mascot} name={person.display_name} items={person.items} className={index === 0 ? "hero-cat" : "hero-dog"} />)}<span className="scene-caption">JUNTOS, NO MESMO CAMINHO</span></div>
+      <div className="hero-scene"><div className="scene-sun" /><div className="scene-hill" /><div className="scene-house"><span>♡</span></div>{people.slice(0, 2).map((person, index) => <AffectionateMascot key={person.id} animal={person.mascot} name={person.display_name} items={person.items} className={index === 0 ? "hero-cat" : "hero-dog"} />)}<span className="scene-caption">JUNTOS, NO MESMO CAMINHO</span></div>
     </section>
     <div className="section-title"><h2>Nosso dinheiro, com clareza</h2><Link href="/financas">Ver finanças <ChevronRight size={15} /></Link></div>
     <div className="form-stack mb-4"><label>Mês das receitas e despesas<input type="month" value={month} onChange={event => setMonth(event.target.value)} /></label><p className="footnote">{month ? "Entradas e saídas do mês selecionado." : "Entradas e saídas de todo o histórico."} Saldo livre considera as movimentações financeiras; o desafio soma os números riscados.</p></div>

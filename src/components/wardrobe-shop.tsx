@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { browserClient } from "@/lib/supabase/client";
 import type { MascotPerson, OwnedItem, WardrobeItem } from "@/lib/mascots";
 import { Mascot } from "./mascot";
+import { AffectionateMascot } from "./affectionate-mascot";
 import { LelecoinBalance, LelecoinIcon } from "./lelecoin";
 import { Button } from "./ui/button";
 
@@ -58,7 +59,7 @@ export function WardrobeShop({ person, catalog, owned, coins }: {
     <div className="shop-layout">
       <section ref={stage} className="panel shop-stage" aria-labelledby="shop-preview-title">
         <span className="small-tag">{item ? "EXPERIMENTE NO SEU MASCOTE" : "SEU VISUAL ATUAL"}</span>
-        <div className="shop-mascot-scene"><Mascot animal={person.mascot} name={person.display_name} items={preview} /><span className="shop-stage-ground" /></div>
+        <div className="shop-mascot-scene"><AffectionateMascot animal={person.mascot} name={person.display_name} items={preview} /><span className="shop-stage-ground" /></div>
         <h2 id="shop-preview-title">{item?.name ?? "Vamos escolher uma roupinha?"}</h2>
         {item ? <div className="shop-item-actions">
           <p className="footnote">{mine?.equipped ? "Você está usando esta peça." : mine ? "Essa peça já é sua. Pode vestir!" : "Prévia gratuita. Sua aparência só muda quando você vestir."}</p>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { browserClient } from "@/lib/supabase/client";
 import type { MascotPerson } from "@/lib/mascots";
-import { Mascot } from "./mascot";
+import { AffectionateMascot } from "./affectionate-mascot";
 import { LelecoinBalance } from "./lelecoin";
 import { mascotNames, mascotSpecies, type MascotSpecies } from "@/domain/mascots";
 import { Button } from "./ui/button";
@@ -46,7 +46,7 @@ export function MascotWardrobe({ userId, people, coins, xp, reviewed }: {
     {error && <p role="alert" className="form-error mb-4">{error}</p>}
     <div className="mascot-cards">{people.map(person => <section className="panel mascot-profile" key={person.id}>
       <span className="small-tag">{person.id === userId ? "SEU COMPANHEIRO" : "NA MESMA JORNADA"}</span>
-      <Mascot animal={person.mascot} name={person.display_name} items={person.items} />
+      <AffectionateMascot animal={person.mascot} name={person.display_name} items={person.items} />
       <h2>{person.display_name}</h2>
       {person.id === userId && <div className="mascot-closet-entry"><LelecoinBalance coins={coins} /><Button asChild><Link href="/mascotes/guarda-roupa">Abrir guarda-roupa</Link></Button></div>}
       {person.id === userId ? <div className="form-stack mt-4"><label htmlFor="mascot-species">Seu mascote</label><select id="mascot-species" disabled={pending} value={me?.mascot} onChange={event => mutate({ kind: "species", species: event.target.value as MascotSpecies })}>{mascotSpecies.map(species => <option key={species} value={species}>{mascotNames[species]}</option>)}</select><p className="footnote">A escolha é sua. Vocês podem usar a mesma espécie; roupas, lelecoins e XP são preservados.</p></div> : <p className="muted mt-3">Cada pessoa cuida do próprio mascote.</p>}

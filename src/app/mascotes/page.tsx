@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mascot } from "@/components/mascot";
+import { AffectionateMascot } from "@/components/affectionate-mascot";
 import { MascotWardrobe } from "@/components/mascot-wardrobe";
 import { PageHeading } from "@/components/primitives";
 import { serverClient } from "@/lib/supabase/server";
@@ -13,7 +13,7 @@ export default async function Page() {
   const client = await serverClient();
   const { data: auth } = client ? await client.auth.getUser() : { data: { user: null } };
   const heading = <PageHeading eyebrow="COMPANHIA PARA A JORNADA" title="Bons hábitos fazem crescer." description="Cinco companheiros para escolher. Cada novo número riscado rende uma lelecoin para vestir suas conquistas." />;
-  if (!client || !auth.user) return <>{heading}<div className="mascot-cards">{mascotSpecies.map(animal => <section className="panel mascot-profile" key={animal}><span className="small-tag">PRÉVIA DO GUARDA-ROUPA</span><Mascot animal={animal} items={animal === "cat" ? ["sweater_sage", "sun_hat"] : ["sweater_rose", "party_hat"]} /><h2>{mascotNames[animal]}</h2><p className="muted mt-3">Escolha seu companheiro e vista as conquistas da sua jornada.</p></section>)}</div><section className="panel mt-6"><h2>Recompensar o cuidado, respeitar o ritmo.</h2><p className="muted mt-3">Cada novo número riscado no Desafio rende 1 lelecoin virtual, independentemente do valor. Acumule lelecoins para comprar roupas e chapéus. A revisão semanal rende apenas XP.</p><Link className="inline-block underline mt-4" href="/entrar">Entre para cuidar do seu mascote</Link></section></>;
+  if (!client || !auth.user) return <>{heading}<div className="mascot-cards">{mascotSpecies.map(animal => <section className="panel mascot-profile" key={animal}><span className="small-tag">PRÉVIA DO GUARDA-ROUPA</span><AffectionateMascot animal={animal} items={animal === "cat" ? ["sweater_sage", "sun_hat"] : ["sweater_rose", "party_hat"]} /><h2>{mascotNames[animal]}</h2><p className="muted mt-3">Escolha seu companheiro e vista as conquistas da sua jornada.</p></section>)}</div><section className="panel mt-6"><h2>Recompensar o cuidado, respeitar o ritmo.</h2><p className="muted mt-3">Cada novo número riscado no Desafio rende 1 lelecoin virtual, independentemente do valor. Acumule lelecoins para comprar roupas e chapéus. A revisão semanal rende apenas XP.</p><Link className="inline-block underline mt-4" href="/entrar">Entre para cuidar do seu mascote</Link></section></>;
   const membership = await client.from("relationship_members").select("relationship_id")
     .eq("user_id", auth.user.id).is("revoked_at", null).maybeSingle();
   if (membership.error) return <p className="form-error" role="alert">Não foi possível carregar seu espaço.</p>;

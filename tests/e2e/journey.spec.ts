@@ -1,4 +1,31 @@
 import { test, expect } from "@playwright/test";
+
+test("cada mascote recebe carinho e mostra corações temporários", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const hero = page.locator(".hero-scene");
+  const cat = hero.getByRole("button", { name: "Fazer carinho no mascote gato" });
+  const dog = hero.getByRole("button", { name: "Fazer carinho no mascote cachorro" });
+  const catHearts = cat.locator(".mascot-hearts");
+  const dogHearts = dog.locator(".mascot-hearts");
+  if (isMobile) await cat.tap();
+  else await cat.click();
+
+  await expect(catHearts.locator("span")).toHaveCount(3);
+  await expect(dogHearts).toHaveCount(0);
+  await expect(catHearts).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await dog.press("Enter");
+  await expect(dogHearts.locator("span:visible")).toHaveCount(1);
+  await expect(dogHearts.locator("span").first()).toHaveCSS("animation-name", "none");
+  await expect(dogHearts).toHaveCount(0);
+
+  await page.goto("/mascotes");
+  const fox = page.getByRole("button", { name: "Fazer carinho no mascote raposinha" });
+  await fox.click();
+  await expect(fox.locator(".mascot-hearts span:visible")).toHaveCount(1);
+});
+
 test("navegação e registro financeiro fictício", async ({ page }) => {
   const errors: string[] = []; page.on("pageerror", e => errors.push(e.message));
   await page.goto("/");
