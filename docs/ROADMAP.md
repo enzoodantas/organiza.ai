@@ -152,3 +152,11 @@ As duas contas de acesso, as senhas existentes, o vínculo, 18 estimativas e a c
 ### Fotos de perfil — 30/10/2026
 
 Implementadas foto individual com prévia, compressão, substituição e remoção em Perfil/Minha conta, cabeçalho/lateral e identificação do casal. Uma miniatura privada por usuário, separada das finanças; migração `202610300002`. Testes e limites estão em VALIDATION.md e ARCHITECTURE.md. Deploy automático pelo GitHub ainda depende de liberar o repositório no aplicativo Vercel; a CLI atual não tem permissão para conceder esse acesso nem criar token de automação.
+
+## Atualização de 11/12/2026
+
+- Separar Saldo livre das marcações e reversões do desafio, com conciliação explícita fora de receitas/despesas.
+- Adicionar raposinha e roupas da Bela, Wolverine e Mickey ao catálogo; preservar todas as escolhas e recompensas existentes.
+- Exibir aviso da nova versão dentro do app, após o deploy, com leitura individual persistente.
+
+A loja tem tela própria, botão abaixo do mascote, provador, filtro de peças próprias, confirmação de compra e saldo com ícone da lelecoin. O aviso da versão apresenta essas novidades.

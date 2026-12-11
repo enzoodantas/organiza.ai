@@ -36,3 +36,17 @@ Referências consultadas no Context7: [funções de banco Supabase](https://supa
 ## Estado e histórico
 
 Em 30/10/2026 a revisão emitia 5 moedas e 20 XP, com cinco peças e duas espécies. Os registros de validação daquela data descrevem esse comportamento anterior. Em 11/11/2026, a migração nova foi validada em ambiente local descartável e aplicada ao Supabase usado pela produção, após conferência de destino e dry-run. As seis suítes SQL, o smoke autenticado de concorrência/persistência e os dez cenários E2E passaram. Consultar [VALIDATION](VALIDATION.md) para os resultados e o registro de publicação.
+
+## Raposinha, fantasias e lelecoins — 11/12/2026
+
+Raposinha com cauda clara, orelhas pontudas e focinho creme, desenhada no SVG existente. Novos visuais compatíveis com as cinco espécies: Vestido da Bela (8 moedas), Traje do Wolverine (8) e Roupa do Mickey (6). Uma roupa por vez, combinável com os chapéus existentes. Arte vetorial criada no projeto; não há download de imagens dos personagens.
+
+O desafio passa a acumular números riscados sem bloquear ou gastar Saldo livre. A recompensa existente de uma moeda por número/pessoa é preservada, inclusive sua deduplicação. A linguagem da loja foi ajustada para números riscados, em vez de depósito de dinheiro.
+
+### Guarda-roupa e lelecoin
+
+O botão Abrir guarda-roupa fica abaixo do mascote do próprio usuário em `/mascotes`, junto do saldo de lelecoins. A loja passa a ter rota própria `/mascotes/guarda-roupa`; o perfil dos mascotes conserva seleção de espécie, progressão e revisão semanal, sem listar o catálogo inteiro.
+
+A loja reúne provador com o personagem em destaque, saldo com ícone vetorial da lelecoin, categorias Roupinhas/Chapéus e filtro Só minhas peças. Escolher um cartão apenas experimenta a peça no provador: não grava equipamento nem debita moedas. Comprar exige confirmação; a peça comprada pode então ser vestida. Vestir/Guardar seguem as RPCs existentes, mantendo apenas uma peça por slot. A prévia conserva o outro slot equipado. A rota é autenticada, a navegação mantém Mascotes selecionado e o atalho financeiro flutuante fica ausente nessa área para liberar os controles do provador.
+
+Lelecoin é o nome de apresentação da moeda virtual já existente. Saldo, histórico e regras não são reiniciados; o banco continua usando `coins`/`virtual_coins`. Uma nova marcação canônica por número/pessoa rende uma lelecoin, independente do valor do número. O Saldo livre financeiro não participa da loja. As categorias usam controles radio nativos com rótulos, foco e seleção por setas; não houve instalação de componente adicional.

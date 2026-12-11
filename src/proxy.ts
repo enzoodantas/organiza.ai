@@ -31,4 +31,4 @@ export async function proxy(request: NextRequest) {
   response.headers.set("Referrer-Policy", "no-referrer");
   return response;
 }
-export const config = { matcher: ["/", "/financas", "/desafios", "/planejamento", "/perfil", "/mascotes", "/recuperar-senha", "/entrar", "/convite", "/nova-senha", "/conta/:path*", "/auth/:path*"] };
+export const config = { matcher: ["/", "/financas", "/desafios", "/planejamento", "/perfil", "/mascotes/:path*", "/recuperar-senha", "/entrar", "/convite", "/nova-senha", "/conta/:path*", "/auth/:path*"] };

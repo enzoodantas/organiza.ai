@@ -103,3 +103,9 @@ Licença de distribuição do produto ainda não definida; todos os direitos res
 ### Fotos de perfil
 
 Em Perfil ou Minha conta, cada pessoa pode escolher, conferir a prévia, salvar, substituir ou remover sua foto. A imagem é recortada pelo centro e reprocessada no navegador para JPEG de 192 × 192 px, até 32 KiB (cerca de 43 KiB em base64). Uma miniatura por conta é mantida numa tabela separada; o original e seus metadados não são enviados. JPG, PNG e WebP de até 8 MiB são aceitos como origem. A foto aparece no cabeçalho, na lateral e na identificação dos participantes em Minha conta; sem foto, são exibidas iniciais. RLS permite leitura apenas pelo dono e parceiro ativo; a RPC altera somente o próprio usuário. Fotos não são públicas nem entram nas consultas financeiras. Migração: `202610300002_profile_photos.sql`. Testes: `supabase/tests/profile_photos.sql` e `node tests/profile-photo-smoke.mjs` (local e sintético).
+
+### Guarda-roupa, lelecoins e desafio independente
+
+Saldo livre e desafio são independentes: riscar ou desfazer números modifica apenas o acumulado do desafio. A conferência de um saldo real usa conciliação auditada, sem inventar receita ou despesa. Também foram preparados raposinha, roupas da Bela/Wolverine/Mickey e aviso individual da nova versão dentro do app. O banco precisa das migrações `202612110001` a `202612110003` para oferecer esses recursos.
+
+O guarda-roupa fica em Mascotes → Abrir guarda-roupa. O provador permite experimentar antes de comprar/vestir, com categorias e filtro das peças já adquiridas. A moeda virtual passa a se chamar lelecoin; o saldo atual é preservado.

@@ -29,7 +29,7 @@ export type FinancialEntry = {
 export type NumberContribution = {
   id: string;
   participant_id: string;
-  source_account_id: string;
+  source_account_id: string | null;
   slot: number;
   amount_cents: number;
   reversed_at: string | null;
@@ -46,3 +46,13 @@ export function localToday(): string {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
+
+export type BalanceAdjustment = {
+  id: string;
+  account_id: string;
+  before_cents: number;
+  after_cents: number;
+  delta_cents: number;
+  reason: string;
+  created_at: string;
+};

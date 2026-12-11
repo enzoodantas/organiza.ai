@@ -6,7 +6,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { browserClient } from "@/lib/supabase/client";
 import { moneyFromCents, parseMoney } from "@/domain/finance";
 import { type AccountPosition, type FinancialAccount, type FinancialEntry,
-  type OpeningBalance, localToday } from "@/lib/finance/records";
+  type BalanceAdjustment, type OpeningBalance, localToday } from "@/lib/finance/records";
 import { Button } from "./ui/button";
 import { Empty, PageHeading } from "./primitives";
 
@@ -24,7 +24,7 @@ function openingAmount(input: string): number {
 }
 
 export function RealFinanceView({ relationshipId, userId, names, initialAccounts,
-  initialPositions, initialEntries, initialOpening }: {
+  initialPositions, initialEntries, initialOpening, initialAdjustments = [] }: {
   relationshipId: string;
   userId: string;
   names: Record<string, string>;
@@ -32,11 +32,13 @@ export function RealFinanceView({ relationshipId, userId, names, initialAccounts
   initialPositions: AccountPosition[];
   initialEntries: FinancialEntry[];
   initialOpening: OpeningBalance[];
+  initialAdjustments?: BalanceAdjustment[];
 }) {
   const [accounts, setAccounts] = useState(initialAccounts);
   const [positions, setPositions] = useState(initialPositions);
   const [entries, setEntries] = useState(initialEntries);
   const [opening, setOpening] = useState(initialOpening);
+  const [adjustments, setAdjustments] = useState(initialAdjustments);
   const [month, setMonth] = useState(localToday().slice(0, 7));
   const [filterAccount, setFilterAccount] = useState("");
   const [filterKind, setFilterKind] = useState("");
@@ -53,7 +55,6 @@ export function RealFinanceView({ relationshipId, userId, names, initialAccounts
   const accountMap = new Map(accounts.map(item => [item.id, item]));
   const openingMap = new Map(opening.map(item => [item.account_id, item]));
   const totalBalance = positions.reduce((sum, item) => sum + BigInt(item.balance_cents), 0n);
-  const totalReserved = positions.reduce((sum, item) => sum + BigInt(item.reserved_cents), 0n);
 
   const filteredEntries = entries.filter(entry =>
     (!month || entry.occurred_on.startsWith(month)) &&
@@ -62,18 +63,20 @@ export function RealFinanceView({ relationshipId, userId, names, initialAccounts
 
   async function refresh() {
     const supabase = browserClient();
-    const [accountsResult, positionsResult, entriesResult, openingResult] = await Promise.all([
+    const [accountsResult, positionsResult, entriesResult, openingResult, adjustmentsResult] = await Promise.all([
       supabase.from("accounts").select("id,owner_id,name,scope").eq("relationship_id", relationshipId).order("name"),
       supabase.rpc("list_account_positions", { target_relationship: relationshipId }),
       listEntries(supabase, relationshipId),
       supabase.from("account_opening_balances").select("account_id,amount_cents,noted_on").eq("relationship_id", relationshipId),
+      supabase.from("account_balance_adjustments").select("id,account_id,before_cents,after_cents,delta_cents,reason,created_at").eq("relationship_id", relationshipId).order("created_at", { ascending: false }),
     ]);
-    if (accountsResult.error || positionsResult.error || entriesResult.error || openingResult.error)
+    if (accountsResult.error || positionsResult.error || entriesResult.error || openingResult.error || adjustmentsResult.error)
       throw new Error("Não foi possível atualizar as contas. Recarregue a página.");
     setAccounts((accountsResult.data ?? []) as FinancialAccount[]);
     setPositions((positionsResult.data ?? []) as AccountPosition[]);
     setEntries((entriesResult.data ?? []) as FinancialEntry[]);
     setOpening((openingResult.data ?? []) as OpeningBalance[]);
+    setAdjustments((adjustmentsResult.data ?? []) as BalanceAdjustment[]);
   }
 
   async function createAccount(event: FormEvent<HTMLFormElement>) {
@@ -161,9 +164,7 @@ export function RealFinanceView({ relationshipId, userId, names, initialAccounts
     <PageHeading eyebrow="DINHEIRO DO CASAL" title="Finanças reais, com clareza." description="Saldos e movimentações salvos no seu espaço." />
     <p className="prepared-note mb-6">O <Link href="/planejamento">planejamento mensal</Link> contém estimativas. Registre aqui somente movimentações que já aconteceram. O saldo inicial não é receita.</p>
     <div className="stat-grid">
-      <article className="stat-card balance"><span>Saldo total das contas</span><strong>{moneyFromCents(totalBalance)}</strong><small>Saldo inicial mais movimentações ativas</small></article>
-      <article className="stat-card"><span>Reservado para a meta</span><strong>{moneyFromCents(totalReserved)}</strong><small>Continua nas contas; não é despesa</small></article>
-      <article className="stat-card"><span>Saldo livre</span><strong>{moneyFromCents(totalBalance - totalReserved)}</strong><small>Disponível após as reservas</small></article>
+      <article className="stat-card balance"><span>Saldo livre</span><strong>{moneyFromCents(totalBalance)}</strong><small>Disponível para passeios, compras e outros usos. O desafio é separado.</small></article>
     </div>
     {error && <p role="alert" className="form-error mt-6">{error}</p>}
     {notice && <p role="status" className="form-success mt-6">{notice}</p>}
@@ -175,10 +176,11 @@ export function RealFinanceView({ relationshipId, userId, names, initialAccounts
           return <div className="ledger-account" key={account.id}>
             <div><strong>{account.name}</strong><small>{account.scope === "shared" ? "Conjunta" : `Individual · ${names[account.owner_id ?? ""] ?? "Participante"}`}</small>
               {initial && <small>Saldo inicial em {initial.noted_on.split("-").reverse().join("/")}: {moneyFromCents(initial.amount_cents)}</small>}</div>
-            <div><strong>{moneyFromCents(position?.balance_cents ?? "0")}</strong><small>Reservado: {moneyFromCents(position?.reserved_cents ?? "0")}</small><small>Livre: {moneyFromCents(position?.available_cents ?? "0")}</small></div>
+            <div><strong>{moneyFromCents(position?.balance_cents ?? "0")}</strong><small>Saldo livre · independente do desafio</small></div>
           </div>;
         })}</div>}
     </section>
+    {adjustments.length > 0 && <section className="panel mt-6"><h2>Conciliações de saldo</h2><p className="footnote mt-3">Ajustes para refletir um saldo confirmado. Não são receitas ou despesas e não alteram o desafio.</p><ul className="contribution-list">{adjustments.map(item => <li key={item.id}><div><strong>{accountMap.get(item.account_id)?.name ?? "Conta"}: {moneyFromCents(item.before_cents)} → {moneyFromCents(item.after_cents)}</strong><small>{item.reason}</small><small>{new Date(item.created_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</small></div></li>)}</ul></section>}
     <div className="finance-columns mt-6">
       <section id="novo" tabIndex={-1} aria-labelledby="new-entry-title" className="panel"><h2 id="new-entry-title">Registrar movimentação</h2>
         <form className="form-stack mt-4" onSubmit={recordEntry}>

@@ -38,6 +38,12 @@ try {
   await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForURL("**/conta");
+  await expect(page.getByRole("heading", { name: "Dinheiro livre, desafio e novos companheiros." })).toBeVisible();
+  await page.screenshot({ path: "/tmp/nf-release-notice.png", fullPage: true });
+  await page.getByRole("button", { name: "Entendi", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Dinheiro livre, desafio e novos companheiros." })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Dinheiro livre, desafio e novos companheiros." })).toHaveCount(0);
   await page.goto("http://127.0.0.1:3000/perfil");
   await expect(page.locator(".demo-pill")).toHaveText(/Conta conectada/);
   await page.getByRole("link", { name: "Registrar movimentação" }).click();

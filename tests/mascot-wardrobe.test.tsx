@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MascotWardrobe } from "@/components/mascot-wardrobe";
 import { Mascot } from "@/components/mascot";
+import { WardrobeShop } from "@/components/wardrobe-shop";
 import { mascotNames, mascotSpecies } from "@/domain/mascots";
 
 const { rpc, refresh } = vi.hoisted(() => ({ rpc: vi.fn(), refresh: vi.fn() }));
@@ -21,29 +22,50 @@ describe("mascotes e economia virtual", () => {
     expect(screen.getByRole("img", { name: `Mascote ${mascotNames[animal].toLocaleLowerCase("pt-BR")} de Pessoa fictícia` })).toBeVisible();
   });
 
-  it("oferece quatro espécies e salva o jacaré preservando o fluxo de atualização", async () => {
+  it("oferece cinco espécies e salva a raposinha preservando o fluxo de atualização", async () => {
     render(<MascotWardrobe {...props} />);
-    expect(screen.getAllByRole("option")).toHaveLength(4);
-    fireEvent.change(screen.getByLabelText("Seu mascote"), { target: { value: "alligator" } });
+    expect(screen.getAllByRole("option")).toHaveLength(5);
+    fireEvent.change(screen.getByLabelText("Seu mascote"), { target: { value: "fox" } });
     expect(await screen.findByRole("status")).toHaveTextContent("Mascote atualizado");
-    expect(rpc).toHaveBeenCalledWith("select_mascot", { target_species: "alligator" });
+    expect(rpc).toHaveBeenCalledWith("select_mascot", { target_species: "fox" });
     expect(refresh).toHaveBeenCalled();
   });
 
-  it("explica o ganho por aporte e exige confirmação antes de gastar moedas", async () => {
-    render(<MascotWardrobe {...props} />);
-    expect(screen.getByText(/Cada novo aporte no Desafio rende 1 moeda, seja/)).toBeVisible();
+  it("experimenta sem gravar e exige confirmação antes de gastar lelecoins", async () => {
+    render(<WardrobeShop person={props.people[0]!} catalog={props.catalog} owned={props.owned} coins={props.coins} />);
+    fireEvent.click(screen.getByRole("button", { name: "Experimentar Moletom nuvem" }));
+    expect(rpc).not.toHaveBeenCalled();
+    expect(screen.getByText(/Prévia gratuita/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Comprar Moletom nuvem" }));
     expect(rpc).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Confirmar compra Moletom nuvem" }));
-    expect(await screen.findByRole("status")).toHaveTextContent("Peça comprada");
+    expect(await screen.findByRole("status")).toHaveTextContent("agora é sua");
     expect(rpc).toHaveBeenCalledWith("buy_mascot_item", { target_item: "hoodie_lavender" });
   });
 
   it("bloqueia compra com saldo insuficiente e orienta como ganhar moedas", () => {
-    render(<MascotWardrobe {...props} coins={2} />);
+    render(<WardrobeShop person={props.people[0]!} catalog={props.catalog} owned={[]} coins={2} />);
+    fireEvent.click(screen.getByRole("button", { name: "Experimentar Moletom nuvem" }));
     expect(screen.getByRole("button", { name: "Comprar Moletom nuvem" })).toBeDisabled();
-    expect(screen.getByText(/Falta 1 moeda. Cada novo aporte/)).toBeVisible();
+    expect(screen.getByText(/Falta 1 lelecoin. Cada novo número/)).toBeVisible();
+  });
+
+
+  it("abre o guarda-roupa pelo próprio mascote, sem misturar a loja com o perfil", () => {
+    render(<MascotWardrobe {...props} />);
+    expect(screen.getByRole("link", { name: "Abrir guarda-roupa" })).toHaveAttribute("href", "/mascotes/guarda-roupa");
+    expect(screen.getByText("lelecoins")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Experimentar/ })).not.toBeInTheDocument();
+  });
+
+  it("organiza categorias e mostra somente as peças do usuário quando solicitado", () => {
+    render(<WardrobeShop person={props.people[0]!} catalog={[...props.catalog, { id: "sun_hat", name: "Chapéu de passeio", slot: "hat", price: 5 }]} owned={[]} coins={3} />);
+    expect(screen.getByRole("radio", { name: "Roupinhas" })).toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: "Chapéus" }));
+    expect(screen.queryByRole("button", { name: "Experimentar Moletom nuvem" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Experimentar Chapéu de passeio" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Só minhas peças" }));
+    expect(screen.getByText(/Você ainda não tem peças nesta categoria/)).toBeVisible();
   });
 
   it("mantém a revisão semanal com XP e sem prometer moedas", async () => {

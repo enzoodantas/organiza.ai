@@ -69,42 +69,86 @@ try {
   await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.waitForURL("**/conta");
+  if (await page.getByRole("button", { name: "Entendi", exact: true }).count()) await page.getByRole("button", { name: "Entendi", exact: true }).click();
   await page.goto("http://127.0.0.1:3000/mascotes");
-  await page.getByRole("heading", { name: "Seu guarda-roupa" }).waitFor();
-  console.log("PASS: login and wardrobe page");
-  await page.getByRole("button", { name: "Vestir Suéter jardim", exact: true }).click();
-  await page.getByRole("status").filter({ hasText: "roupa nova" }).waitFor();
-  await page.getByRole("button", { name: "Guardar Suéter jardim", exact: true }).waitFor();
-  console.log("PASS: equipment persisted after refresh");
-  for (const species of ["rabbit", "alligator", "dog"]) {
+  await page.getByRole("link", { name: "Abrir guarda-roupa", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: /Experimentar/ }).count(), 0);
+  for (const species of ["rabbit", "alligator", "fox", "dog", "fox"]) {
     await page.getByLabel("Seu mascote", { exact: true }).selectOption(species);
     await page.getByRole("status").filter({ hasText: "Mascote atualizado" }).waitFor();
     await page.reload();
     assert.equal(await page.getByLabel("Seu mascote", { exact: true }).inputValue(), species);
   }
-  await page.getByLabel("Seu mascote", { exact: true }).selectOption("cat");
-  await page.getByRole("status").filter({ hasText: "Mascote atualizado" }).waitFor();
-  await page.getByLabel("Seu mascote", { exact: true }).selectOption("dog");
-  await page.getByRole("status").filter({ hasText: "Mascote atualizado" }).waitFor();
-  await page.reload();
-  assert.equal(await page.getByLabel("Seu mascote", { exact: true }).inputValue(), "dog");
+  await page.getByRole("link", { name: "Abrir guarda-roupa", exact: true }).click();
+  await page.waitForURL("**/mascotes/guarda-roupa");
+  await page.getByRole("heading", { name: "Meu guarda-roupa", exact: true }).waitFor();
+  assert.equal(await page.locator('.mobile-nav a[href="/mascotes"]').getAttribute("aria-current"), "page");
+  await page.getByRole("button", { name: "Experimentar Suéter jardim", exact: true }).click();
+  await page.getByRole("button", { name: "Vestir Suéter jardim", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "roupa nova" }).waitFor();
   await page.getByRole("button", { name: "Guardar Suéter jardim", exact: true }).waitFor();
-  const owned = await checked(member.from("mascot_inventory").select("item_id").eq("user_id", uid));
-  const missing = owned.some(row => row.item_id === "sun_hat") ? "Suéter abraço" : "Chapéu de passeio";
-  await checked(admin.from("mascot_wallets").update({ coins: 5 }).eq("user_id", uid));
+  await page.getByRole("button", { name: "Experimentar Vestido da Bela", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Comprar Vestido da Bela", exact: true }).isDisabled(), true);
+  const beforePurchase = await checked(member.from("mascot_inventory").select("item_id").eq("user_id", uid).eq("equipped", true));
+  assert(beforePurchase.some(row => row.item_id === "sweater_sage"), "Preview does not replace equipped clothes");
+  await page.getByRole("button", { name: "Voltar ao meu visual", exact: true }).click();
+  await checked(admin.from("mascot_wallets").update({ coins: 22 }).eq("user_id", uid));
   await page.reload();
-  await page.getByRole("button", { name: `Comprar ${missing}`, exact: true }).click();
-  await page.getByRole("button", { name: `Confirmar compra ${missing}`, exact: true }).click();
-  await page.getByRole("status").filter({ hasText: "Peça comprada" }).waitFor();
-  await page.getByRole("button", { name: `Vestir ${missing}`, exact: true }).waitFor();
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  await page.screenshot({ path: "/tmp/nosso-futuro-wardrobe-mobile.png", fullPage: true });
+  assert.match(await page.locator(".shop-topline .lelecoin-balance").innerText(), /22/);
+  for (const name of ["Vestido da Bela", "Traje do Wolverine", "Roupa do Mickey"]) {
+    await page.getByRole("button", { name: `Experimentar ${name}`, exact: true }).click();
+    await page.getByRole("button", { name: `Comprar ${name}`, exact: true }).click();
+    if (name === "Vestido da Bela") {
+      await page.getByRole("button", { name: "Cancelar", exact: true }).click();
+      assert.equal((await checked(member.from("mascot_wallets").select("coins").eq("user_id", uid).single())).coins, 22);
+      await page.getByRole("button", { name: `Comprar ${name}`, exact: true }).click();
+    }
+    await page.getByRole("button", { name: `Confirmar compra ${name}`, exact: true }).click();
+    await page.getByRole("status").filter({ hasText: "agora é sua" }).waitFor();
+    await page.getByRole("button", { name: `Vestir ${name}`, exact: true }).click();
+    await page.getByRole("status").filter({ hasText: "roupa nova" }).waitFor();
+    await page.getByRole("button", { name: `Guardar ${name}`, exact: true }).waitFor();
+    const wearing = await checked(member.from("mascot_inventory").select("item_id").eq("user_id", uid).eq("equipped", true));
+    assert.equal(wearing.filter(item => ["dress_belle", "suit_wolverine", "mickey_classic"].includes(item.item_id)).length, 1);
+    if (!(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))) {
+      console.log("Overflow debug", await page.evaluate(() => [...document.querySelectorAll("body *")].filter(el => { const r=el.getBoundingClientRect(); return r.right>innerWidth+1 && r.width>0; }).slice(0,16).map(el => ({ tag:el.tagName, cls:el.className?.baseVal ?? el.className, width:Math.round(el.getBoundingClientRect().width), text:el.textContent?.slice(0,45) }))));
+      await page.screenshot({ path: "/tmp/nf-shop-overflow.png", fullPage: true });
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  }
+  await page.getByRole("radio", { name: "Roupinhas", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.getByRole("radio", { name: "Chapéus", exact: true }).isChecked(), true);
+  assert.equal(await page.getByRole("button", { name: "Experimentar Vestido da Bela", exact: true }).count(), 0);
+  await page.getByRole("button", { name: "Só minhas peças", exact: true }).click();
+  const hasHat = (await checked(member.from("mascot_inventory").select("item_id").eq("user_id", uid))).some(item => item.item_id === "sun_hat");
+  assert.equal(await page.locator(".shop-piece").count(), hasHat ? 1 : 0);
+  await page.getByRole("button", { name: "Só minhas peças", exact: true }).click();
+  await page.getByRole("radio", { name: "Chapéus", exact: true }).focus();
+  await page.keyboard.press("ArrowLeft");
+  await page.getByRole("button", { name: "Experimentar Roupa do Mickey", exact: true }).click();
+  await page.getByRole("button", { name: "Guardar Roupa do Mickey", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "Peça guardada" }).waitFor();
+  await page.getByRole("button", { name: "Experimentar Roupa do Mickey", exact: true }).click();
+  await page.getByRole("button", { name: "Vestir Roupa do Mickey", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "roupa nova" }).waitFor();
+  await page.reload();
+  await page.getByRole("button", { name: "Experimentar Roupa do Mickey", exact: true }).click();
+  await page.getByRole("button", { name: "Guardar Roupa do Mickey", exact: true }).waitFor();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.evaluate(async () => { document.activeElement?.blur(); window.scrollTo(0, 0); await document.fonts.ready; await new Promise(requestAnimationFrame); });
+    await page.screenshot({ path: `/tmp/nf-wardrobe-shop-${width}.png`, fullPage: true, animations: "disabled" });
+  }
+  await page.getByRole("link", { name: "Meus mascotes", exact: false }).click();
+  assert.equal(await page.getByLabel("Seu mascote", { exact: true }).inputValue(), "fox");
   await page.goto("http://127.0.0.1:3000/");
-  await page.getByRole("img", { name: "Mascote cachorro de Teste Guarda-roupa", exact: true }).waitFor();
+  await page.getByRole("img", { name: "Mascote raposinha de Teste Guarda-roupa", exact: true }).waitFor();
   assert.deepEqual(errors, []);
   wallet = await checked(member.from("mascot_wallets").select("coins,xp").eq("user_id", uid).single());
   assert.deepEqual(wallet, { coins: 0, xp: 20 });
-  console.log("PASS: XP-only reviews, concurrent deposits/retries, fixed one-coin rewards, reverse/recreate deduplication, concurrent purchases, no overspending, confirmed UI purchase, equip, species/reload/dashboard, 320px, no browser errors.");
+  console.log("PASS: independent wardrobe route, lelecoin display, five species, free preview, confirmation/cancel, three costumes, owned/category filters, keyboard, equip/store/reload/dashboard and mobile/desktop; canonical coins and concurrent purchases preserved.");
 } finally {
   await browser?.close();
   if (uid) {

@@ -19,7 +19,7 @@ do $$
 declare rel uuid := '82000000-0000-0000-0000-000000000001';
   account uuid; campaign uuid; first_id uuid; request uuid := gen_random_uuid();
 begin
-  if (select count(*) from public.mascot_items) <> 11 then raise exception 'Expected eleven cosmetics'; end if;
+  if (select count(*) from public.mascot_items where id in ('sweater_sage','sweater_rose','overalls','sun_hat','party_hat','hoodie_lavender','raincoat_yellow','pajamas_stars','dress_sunflower','beret_sage','beanie_rose')) <> 11 then raise exception 'Expected eleven cosmetics'; end if;
   perform public.select_mascot('alligator');
   perform public.select_mascot('rabbit');
   account := public.create_financial_account(rel, 'Synthetic deposits', 'shared', 0, current_date, gen_random_uuid());

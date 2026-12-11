@@ -17,6 +17,12 @@ const entries: FinancialEntry[] = [
 ];
 
 describe("consulta financeira por período", () => {
+  it("mantém o Saldo livre separado dos números do desafio", () => {
+    const { container } = render(<RealDashboard positions={[{ account_id: "a", balance_cents: "22378", reserved_cents: "37300", available_cents: "22378" }]}
+      entries={[]} contributions={[{ id: "c", participant_id: "a", source_account_id: null, slot: 150, amount_cents: 15000, reversed_at: null, created_at: "2026-12-11" }]} />);
+    expect(container.querySelector(".stat-card.balance strong")).toHaveTextContent(/223,78/);
+    expect(container.querySelector(".goal-value strong")).toHaveTextContent(/150,00/);
+  });
   it("filtra mês e conta, encontra o destino das transferências e preserva reversões", () => {
     render(<RealFinanceView relationshipId="r" userId="a" names={{ a: "Pessoa" }}
       initialAccounts={[{ id: "account-b", owner_id: null, scope: "shared", name: "Conjunta" }]}

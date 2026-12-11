@@ -57,19 +57,17 @@ begin
   select p.balance_cents::numeric, p.reserved_cents::numeric, p.available_cents::numeric
     into balance, reserved, available from public.list_account_positions(rel) p
     where p.account_id = own;
-  if (balance, reserved, available) is distinct from (9000::numeric, 2000::numeric, 7000::numeric)
+  if (balance, reserved, available) is distinct from (9000::numeric, 0::numeric, 9000::numeric)
     then raise exception 'Saldo livre incorreto: %, %, %', balance, reserved, available; end if;
   begin
-    perform public.record_financial_entry(rel, 'expense', 8000, own, null,
+    perform public.record_financial_entry(rel, 'expense', 10000, own, null,
       'Excesso', current_date, '53000000-0000-0000-0000-000000000005');
     raise exception 'Gasto sem cobertura aceito';
   exception when numeric_value_out_of_range then null; end;
   perform public.reserve_number(rel, campaign, own, 60,
     '53000000-0000-0000-0000-000000000006');
-  begin
-    perform public.reverse_financial_entry(first_id);
-    raise exception 'Reversão de receita descobriu reserva';
-  exception when numeric_value_out_of_range then null; end;
+  perform public.reverse_financial_entry(first_id);
+  if not exists(select 1 from public.list_account_positions(rel) where account_id=own and available_cents='4000') then raise exception 'O desafio alterou o saldo livre'; end if;
   perform public.reverse_number((select id from public.contributions
     where idempotency_key = '53000000-0000-0000-0000-000000000006'));
   perform public.reverse_financial_entry(first_id);

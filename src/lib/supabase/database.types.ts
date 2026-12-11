@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "account_opening_balances": {
+            "account_balance_adjustments": {
+                  Row: {
+                    "account_id": string,"after_cents": number,"before_cents": number,"created_at": string,"delta_cents": number,"id": string,"idempotency_key": string,"reason": string,"relationship_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"after_cents": number,"before_cents": number,"created_at"?: string,"delta_cents": number,"id"?: string,"idempotency_key": string,"reason": string,"relationship_id": string
+                  }
+                  Update: {
+                    "account_id"?: string,"after_cents"?: number,"before_cents"?: number,"created_at"?: string,"delta_cents"?: number,"id"?: string,"idempotency_key"?: string,"reason"?: string,"relationship_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "account_balance_adjustments_relationship_id_account_id_fkey"
+      columns: ["relationship_id","account_id"]
+isOneToOne: false
+      referencedRelation: "accounts"
+      referencedColumns: ["relationship_id","id"]
+    },{
+      foreignKeyName: "account_balance_adjustments_relationship_id_fkey"
+      columns: ["relationship_id"]
+isOneToOne: false
+      referencedRelation: "relationships"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"account_opening_balances": {
                   Row: {
                     "account_id": string,"amount_cents": number,"created_at": string,"id": string,"noted_on": string,"relationship_id": string
                   }
@@ -81,6 +107,26 @@ isOneToOne: false
       referencedColumns: ["relationship_id","user_id"]
     }
                   ]
+                },"app_announcement_reads": {
+                  Row: {
+                    "read_at": string,"user_id": string,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "read_at"?: string,"user_id": string,"version": string
+                  }
+                  Update: {
+                    "read_at"?: string,"user_id"?: string,"version"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "app_announcement_reads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_events": {
                   Row: {
                     "actor_id": string | null,"after_data": Json | null,"before_data": Json | null,"created_at": string,"entity_id": string,"entity_table": string,"id": number,"operation": string,"relationship_id": string
@@ -123,14 +169,14 @@ isOneToOne: false
                   ]
                 },"contributions": {
                   Row: {
-                    "amount_cents": number,"campaign_id": string,"created_at": string,"id": string,"idempotency_key": string,"participant_id": string,"relationship_id": string,"reversed_at": string | null,"reversed_by": string | null,"slot": number,"source_account_id": string
+                    "amount_cents": number,"campaign_id": string,"created_at": string,"id": string,"idempotency_key": string,"participant_id": string,"relationship_id": string,"reversed_at": string | null,"reversed_by": string | null,"slot": number,"source_account_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"campaign_id": string,"created_at"?: string,"id"?: string,"idempotency_key": string,"participant_id": string,"relationship_id": string,"reversed_at"?: string | null,"reversed_by"?: string | null,"slot": number,"source_account_id": string
+                    "amount_cents": number,"campaign_id": string,"created_at"?: string,"id"?: string,"idempotency_key": string,"participant_id": string,"relationship_id": string,"reversed_at"?: string | null,"reversed_by"?: string | null,"slot": number,"source_account_id"?: string | null
                   }
                   Update: {
-                    "amount_cents"?: number,"campaign_id"?: string,"created_at"?: string,"id"?: string,"idempotency_key"?: string,"participant_id"?: string,"relationship_id"?: string,"reversed_at"?: string | null,"reversed_by"?: string | null,"slot"?: number,"source_account_id"?: string
+                    "amount_cents"?: number,"campaign_id"?: string,"created_at"?: string,"id"?: string,"idempotency_key"?: string,"participant_id"?: string,"relationship_id"?: string,"reversed_at"?: string | null,"reversed_by"?: string | null,"slot"?: number,"source_account_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -482,6 +528,9 @@ isOneToOne: false
 "decline_relationship_invitation":
 { Args: { "invitation_id": string }; Returns: undefined
                            },
+"dismiss_app_announcement":
+{ Args: { "notice_version": string }; Returns: undefined
+                           },
 "ensure_number_campaign":
 { Args: { "target_relationship": string }; Returns: string
                            },
@@ -500,6 +549,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "direction": string,"expires_at": string,"id": string,"other_name": string,"relationship_id": string,"relationship_name": string
             }[]
+                           },
+"mark_challenge_number":
+{ Args: { "request_key": string,"selected_slot": number,"target_campaign": string,"target_relationship": string }; Returns: string
                            },
 "record_financial_entry":
 { Args: { "amount_cents": number,"destination_id": string,"entry_description": string,"entry_kind": string,"entry_on": string,"request_key": string,"source_id": string,"target_relationship": string }; Returns: string

@@ -42,7 +42,7 @@ export function ChallengeView() {
       <div className="goal-value"><strong>{money(saved)}</strong><span>de {money(challengeTotalCents)}</span></div>
       <Progress value={saved / challengeTotalCents * 100} label="Progresso conjunto" />
       <div className="participant-progress"><span>Enzo: <strong>{money(challengeProgress(contributions, "a"))}</strong></span><span>Letícia: <strong>{money(challengeProgress(contributions, "b"))}</strong></span><span>{activeNumbers.size}/200 números</span></div>
-      <p className="footnote">Nesta demonstração, o aporte simula a reserva de dinheiro já existente. Ele não cria uma nova receita e não altera o resultado das movimentações. Os números voltam ao estado inicial após recarregar a página.</p>
+      <p className="footnote">O desafio acumula os valores dos números riscados, sem alterar o Saldo livre nem criar receitas ou despesas. Os números voltam ao estado inicial após recarregar a página.</p>
     </section>
     <div className="finance-columns mt-6">
       <section className="panel"><h2>O mapa do nosso objetivo</h2><p className="muted mb-5">Cada número vale seu valor em reais. Escolha um disponível na grade ou digite abaixo. Verde indica um aporte ativo.</p>

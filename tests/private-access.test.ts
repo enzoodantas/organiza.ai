@@ -15,7 +15,7 @@ describe("acesso privado do deploy", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("exige sessão nas áreas do casal", async () => {
-    for (const path of ["/", "/financas", "/planejamento", "/desafios", "/perfil", "/mascotes", "/conta"]) {
+    for (const path of ["/", "/financas", "/planejamento", "/desafios", "/perfil", "/mascotes", "/mascotes/guarda-roupa", "/conta"]) {
       const response = await proxy(new NextRequest(`https://app.example.com${path}`));
       expect(response.headers.get("location")).toBe("https://app.example.com/entrar");
       expect(response.headers.get("cache-control")).toContain("no-store");
