@@ -39,7 +39,9 @@ Em 30/10/2026 a revisão emitia 5 moedas e 20 XP, com cinco peças e duas espéc
 
 ## Raposinha, fantasias e lelecoins — 11/12/2026
 
-Raposinha com cauda clara, orelhas pontudas e focinho creme, desenhada no SVG existente. Novos visuais compatíveis com as cinco espécies: Vestido da Bela (8 moedas), Traje do Wolverine (8) e Roupa do Mickey (6). Uma roupa por vez, combinável com os chapéus existentes. Arte vetorial criada no projeto; não há download de imagens dos personagens.
+Raposinha com cauda clara, orelhas pontudas e focinho creme, desenhada no SVG existente. As cinco espécies podem vestir a Roupa do Mickey (14 lelecoins), o Vestido da Bela (16), o Traje do Wolverine (17) e o Vestido da Rapunzel (18). A Trança da Rapunzel (15) ocupa o mesmo espaço de um chapéu e pode ser combinada com um vestido.
+
+Ao adicionar peças, escolha um preço em lelecoins que ainda não esteja no catálogo. Reserve os valores mais altos para as fantasias e acessórios que têm mais detalhes. O banco garante preços distintos e aplica o valor vigente a novas compras.
 
 O desafio passa a acumular números riscados sem bloquear ou gastar Saldo livre. A recompensa existente de uma moeda por número/pessoa é preservada, inclusive sua deduplicação. A linguagem da loja foi ajustada para números riscados, em vez de depósito de dinheiro.
 

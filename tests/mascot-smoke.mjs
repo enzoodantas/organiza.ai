@@ -28,6 +28,12 @@ try {
   rid = await checked(member.rpc("create_relationship", { relationship_name: "Guarda-roupa Sintético" }));
   await checked(member.from("monthly_plan_items").insert({ relationship_id: rid, owner_id: uid, kind: "expense", label: "Estimativa sintética", amount_cents: 100 }));
 
+  const catalog = await checked(member.from("mascot_items").select("id,price"));
+  const prices = new Map(catalog.map(item => [item.id, item.price]));
+  assert.equal(new Set(prices.values()).size, catalog.length, "Each piece has its own price");
+  assert(prices.get("dress_rapunzel") > prices.get("braid_rapunzel"));
+  assert(prices.get("braid_rapunzel") > prices.get("sweater_sage"));
+
   const reviews = await Promise.all(Array.from({ length: 8 }, () => checked(member.rpc("complete_mascot_review"))));
   assert.equal(reviews.filter(Boolean).length, 1, "Concurrent review rewards exactly once");
   const reviewWallet = await checked(member.from("mascot_wallets").select("coins,xp").eq("user_id", uid).single());
@@ -53,9 +59,10 @@ try {
   assert.equal(buys.filter(Boolean).length, 1, "Concurrent retries charge exactly once");
   let wallet = await checked(member.from("mascot_wallets").select("coins,xp").eq("user_id", uid).single());
   assert.deepEqual(wallet, { coins: 0, xp: 20 });
-  // Synthetic credit allows two distinct simultaneous purchases competing for 5 coins.
-  await checked(admin.from("mascot_wallets").update({ coins: 5 }).eq("user_id", uid));
-  const race = await Promise.all(["sweater_rose", "sun_hat"].map(target_item => member.rpc("buy_mascot_item", { target_item })));
+  const competingItems = ["sweater_rose", "sun_hat"];
+  const competingBalance = Math.max(...competingItems.map(id => prices.get(id)));
+  await checked(admin.from("mascot_wallets").update({ coins: competingBalance }).eq("user_id", uid));
+  const race = await Promise.all(competingItems.map(target_item => member.rpc("buy_mascot_item", { target_item })));
   assert.equal(race.filter(result => !result.error).length, 1, "Balance cannot be overspent");
   assert.equal(race.filter(result => result.error?.code === "23514").length, 1);
 
@@ -92,15 +99,16 @@ try {
   const beforePurchase = await checked(member.from("mascot_inventory").select("item_id").eq("user_id", uid).eq("equipped", true));
   assert(beforePurchase.some(row => row.item_id === "sweater_sage"), "Preview does not replace equipped clothes");
   await page.getByRole("button", { name: "Voltar ao meu visual", exact: true }).click();
-  await checked(admin.from("mascot_wallets").update({ coins: 22 }).eq("user_id", uid));
+  const costumeBudget = prices.get("dress_belle") + prices.get("suit_wolverine") + prices.get("mickey_classic");
+  await checked(admin.from("mascot_wallets").update({ coins: costumeBudget }).eq("user_id", uid));
   await page.reload();
-  assert.match(await page.locator(".shop-topline .lelecoin-balance").innerText(), /22/);
+  assert.equal(await page.locator(".shop-topline .lelecoin-balance strong").innerText(), String(costumeBudget));
   for (const name of ["Vestido da Bela", "Traje do Wolverine", "Roupa do Mickey"]) {
     await page.getByRole("button", { name: `Experimentar ${name}`, exact: true }).click();
     await page.getByRole("button", { name: `Comprar ${name}`, exact: true }).click();
     if (name === "Vestido da Bela") {
       await page.getByRole("button", { name: "Cancelar", exact: true }).click();
-      assert.equal((await checked(member.from("mascot_wallets").select("coins").eq("user_id", uid).single())).coins, 22);
+      assert.equal((await checked(member.from("mascot_wallets").select("coins").eq("user_id", uid).single())).coins, costumeBudget);
       await page.getByRole("button", { name: `Comprar ${name}`, exact: true }).click();
     }
     await page.getByRole("button", { name: `Confirmar compra ${name}`, exact: true }).click();
@@ -135,7 +143,8 @@ try {
   await page.reload();
   await page.getByRole("button", { name: "Experimentar Roupa do Mickey", exact: true }).click();
   await page.getByRole("button", { name: "Guardar Roupa do Mickey", exact: true }).waitFor();
-  await checked(admin.from("mascot_wallets").update({ coins: 14 }).eq("user_id", uid));
+  const rapunzelBudget = prices.get("dress_rapunzel") + prices.get("braid_rapunzel");
+  await checked(admin.from("mascot_wallets").update({ coins: rapunzelBudget }).eq("user_id", uid));
   await page.reload();
   for (const [category, piece] of [["Roupinhas", "Vestido da Rapunzel"], ["Chapéus e cabelos", "Trança da Rapunzel"]]) {
     await page.getByText(category, { exact: true }).click();
