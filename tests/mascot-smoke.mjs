@@ -118,13 +118,13 @@ try {
   }
   await page.getByRole("radio", { name: "Roupinhas", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
-  assert.equal(await page.getByRole("radio", { name: "Chapéus", exact: true }).isChecked(), true);
+  assert.equal(await page.getByRole("radio", { name: "Chapéus e cabelos", exact: true }).isChecked(), true);
   assert.equal(await page.getByRole("button", { name: "Experimentar Vestido da Bela", exact: true }).count(), 0);
   await page.getByRole("button", { name: "Só minhas peças", exact: true }).click();
   const hasHat = (await checked(member.from("mascot_inventory").select("item_id").eq("user_id", uid))).some(item => item.item_id === "sun_hat");
   assert.equal(await page.locator(".shop-piece").count(), hasHat ? 1 : 0);
   await page.getByRole("button", { name: "Só minhas peças", exact: true }).click();
-  await page.getByRole("radio", { name: "Chapéus", exact: true }).focus();
+  await page.getByRole("radio", { name: "Chapéus e cabelos", exact: true }).focus();
   await page.keyboard.press("ArrowLeft");
   await page.getByRole("button", { name: "Experimentar Roupa do Mickey", exact: true }).click();
   await page.getByRole("button", { name: "Guardar Roupa do Mickey", exact: true }).click();
@@ -135,6 +135,27 @@ try {
   await page.reload();
   await page.getByRole("button", { name: "Experimentar Roupa do Mickey", exact: true }).click();
   await page.getByRole("button", { name: "Guardar Roupa do Mickey", exact: true }).waitFor();
+  await checked(admin.from("mascot_wallets").update({ coins: 14 }).eq("user_id", uid));
+  await page.reload();
+  for (const [category, piece] of [["Roupinhas", "Vestido da Rapunzel"], ["Chapéus e cabelos", "Trança da Rapunzel"]]) {
+    await page.getByText(category, { exact: true }).click();
+    await page.getByRole("button", { name: `Experimentar ${piece}`, exact: true }).click();
+    await page.getByRole("button", { name: `Comprar ${piece}`, exact: true }).click();
+    await page.getByRole("button", { name: `Confirmar compra ${piece}`, exact: true }).click();
+    await page.getByRole("button", { name: `Vestir ${piece}`, exact: true }).click();
+    await page.getByRole("button", { name: `Guardar ${piece}`, exact: true }).waitFor();
+  }
+  await page.reload();
+  const preview = page.locator(".shop-stage");
+  await preview.locator('[data-outfit="dress_rapunzel"]').waitFor();
+  await preview.locator('[data-headwear="braid_rapunzel"]').waitFor();
+  await page.getByText("Chapéus e cabelos", { exact: true }).click();
+  await page.getByRole("button", { name: "Experimentar Chapéu de passeio", exact: true }).click();
+  await preview.locator('[data-headwear="sun_hat"]').waitFor();
+  assert.equal(await preview.locator('[data-headwear="braid_rapunzel"]').count(), 0);
+  await preview.locator('[data-outfit="dress_rapunzel"]').waitFor();
+  await page.getByRole("button", { name: "Voltar ao meu visual", exact: true }).click();
+  await preview.locator('[data-headwear="braid_rapunzel"]').waitFor();
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

@@ -17,6 +17,18 @@ const props = {
 beforeEach(() => { vi.clearAllMocks(); rpc.mockResolvedValue({ data: true, error: null }); });
 
 describe("mascotes e economia virtual", () => {
+  it("desenha só o chapéu equipado e mantém vestido e trança em camadas independentes", () => {
+    const { container, rerender } = render(<Mascot animal="rabbit" items={["sun_hat"]} />);
+    expect(container.querySelector('[data-headwear="sun_hat"]')).toBeInTheDocument();
+    expect(container.querySelector('path[d="m50 107 30 11 30-11-10 19H60Z"]')).not.toBeInTheDocument();
+    rerender(<Mascot animal="fox" items={["dress_rapunzel", "braid_rapunzel"]} />);
+    expect(container.querySelector('[data-outfit="dress_rapunzel"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-headwear="braid_rapunzel"]')).toBeInTheDocument();
+    rerender(<Mascot animal="fox" items={["dress_rapunzel", "sun_hat"]} />);
+    expect(container.querySelector('[data-outfit="dress_rapunzel"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-headwear="braid_rapunzel"]')).not.toBeInTheDocument();
+  });
+
   it.each(mascotSpecies)("identifica %s e seu dono sem confundir espécies", animal => {
     render(<Mascot animal={animal} name="Pessoa fictícia" items={["pajamas_stars", "beanie_rose"]} />);
     expect(screen.getByRole("img", { name: `Mascote ${mascotNames[animal].toLocaleLowerCase("pt-BR")} de Pessoa fictícia` })).toBeVisible();
@@ -61,7 +73,7 @@ describe("mascotes e economia virtual", () => {
   it("organiza categorias e mostra somente as peças do usuário quando solicitado", () => {
     render(<WardrobeShop person={props.people[0]!} catalog={[...props.catalog, { id: "sun_hat", name: "Chapéu de passeio", slot: "hat", price: 5 }]} owned={[]} coins={3} />);
     expect(screen.getByRole("radio", { name: "Roupinhas" })).toBeChecked();
-    fireEvent.click(screen.getByRole("radio", { name: "Chapéus" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Chapéus e cabelos" }));
     expect(screen.queryByRole("button", { name: "Experimentar Moletom nuvem" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Experimentar Chapéu de passeio" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Só minhas peças" }));
