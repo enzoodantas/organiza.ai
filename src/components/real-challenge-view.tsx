@@ -1,11 +1,13 @@
 "use client";
 import { listContributions } from "@/lib/finance/queries";
 
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { browserClient } from "@/lib/supabase/client";
 import { challengeTotalCents } from "@/domain/challenge";
 import { moneyFromCents } from "@/domain/finance";
 import { type NumberContribution } from "@/lib/finance/records";
+import { LelecoinIcon } from "./lelecoin";
 import { Button } from "./ui/button";
 import { Empty, PageHeading, Progress } from "./primitives";
 
@@ -92,7 +94,14 @@ export function RealChallengeView({ relationshipId, names, initialContributions,
       <div className="goal-value"><strong>{moneyFromCents(saved)}</strong><span>de {moneyFromCents(challengeTotalCents)}</span></div>
       <Progress value={Number(saved) / challengeTotalCents * 100} label="Progresso conjunto" />
       <div className="participant-progress">{Object.entries(names).map(([id, name]) => <span key={id}>{name}: <strong>{moneyFromCents(active.filter(item => item.participant_id === id).reduce((sum, item) => sum + BigInt(item.amount_cents), 0n))}</strong></span>)}<span>{activeSlots.size}/200 números</span></div>
-      <p className="prepared-note mt-4">Cada novo número riscado rende 1 lelecoin para seu mascote, independentemente do valor. <a className="underline" href="/mascotes">Ver guarda-roupa</a>. Cada número rende uma lelecoin por pessoa; desfazer e riscar novamente não duplica a recompensa.</p>
+      <section className="prepared-note challenge-reward mt-4" aria-labelledby="challenge-reward-title">
+        <h2 id="challenge-reward-title"><LelecoinIcon />Lelecoins do desafio</h2>
+        <div>
+          <p>Cada pessoa ganha <strong>1 lelecoin por número riscado</strong>, independentemente do valor.</p>
+          <p>Desfazer e riscar o mesmo número novamente não rende outra moeda.</p>
+        </div>
+        <Button asChild variant="outline"><Link href="/mascotes/guarda-roupa">Ver guarda-roupa</Link></Button>
+      </section>
       <p className="footnote">Saldo do desafio: soma dos números riscados. Riscar ou desfazer um número não altera o Saldo livre, nem cria receitas ou despesas.</p>
     </section>
     {error && <p role="alert" className="form-error mt-6">{error}</p>}
