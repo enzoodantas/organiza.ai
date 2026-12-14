@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DemoProvider } from "@/components/demo-provider";
 import { FinanceView } from "@/components/finance-view";
 import { ChallengeView } from "@/components/challenge-view";
+import { RealChallengeView } from "@/components/real-challenge-view";
 describe("fluxos críticos da demonstração", () => {
   it("apresenta erro para dinheiro inválido e registra centavos válidos", () => {
     render(<DemoProvider><FinanceView /></DemoProvider>);
@@ -30,4 +31,18 @@ describe("fluxos críticos da demonstração", () => {
     expect(screen.getByText("9/200 números")).toBeVisible();
     expect(screen.getByRole("button", { name: "1 reais: preenchido" })).toBeDisabled();
   });
+});
+
+it("exibe a data original de cada número no horário de Brasília, inclusive após reversão", () => {
+  const createdAt = "2026-12-14T01:15:00+00:00";
+  render(<RealChallengeView relationshipId="r" names={{ a: "Pessoa A", b: "Pessoa B" }} initialCampaignId="c"
+    initialContributions={[
+      { id: "1", participant_id: "a", slot: 10, amount_cents: 1000, source_account_id: null, created_at: createdAt, reversed_at: null },
+      { id: "2", participant_id: "b", slot: 20, amount_cents: 2000, source_account_id: "legacy", created_at: "2026-12-10T15:00:00Z", reversed_at: "2026-12-14T15:00:00Z" },
+    ]} />);
+  const rows = screen.getAllByRole("listitem");
+  expect(rows).toHaveLength(2);
+  expect(within(rows[0]!).getByText("13/12/2026")).toHaveAttribute("datetime", createdAt);
+  expect(within(rows[1]!).getByText("10/12/2026")).toBeVisible();
+  expect(within(rows[1]!).getByText("Revertido")).toBeVisible();
 });

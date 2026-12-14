@@ -116,7 +116,12 @@ export function RealChallengeView({ relationshipId, names, initialContributions,
         </section>
         <section className="panel"><h2>Histórico do desafio</h2>
           {!contributions.length ? <Empty>O primeiro número ainda não foi riscado.</Empty> :
-            <ul className="contribution-list">{contributions.map(item => <li key={item.id}><div><strong>{moneyFromCents(item.amount_cents)}</strong><small>Número {item.slot} · {names[item.participant_id] ?? "Participante"}</small></div>
+            <ul className="contribution-list">{contributions.map(item => <li key={item.id}>
+              <div>
+                <strong>{moneyFromCents(item.amount_cents)}</strong>
+                <small>Número {item.slot} · {names[item.participant_id] ?? "Participante"}</small>
+                <small><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</time></small>
+              </div>
               {item.reversed_at ? <small>Revertido</small> :
                 <Button type="button" variant="ghost" disabled={busy} onClick={() => reverse(item)}>Reverter</Button>}</li>)}</ul>}
         </section>
