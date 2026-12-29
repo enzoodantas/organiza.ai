@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { challengeDay, forecastChallenge, type Deposit } from "@/domain/challenge-forecast";
 import { money } from "@/domain/finance";
@@ -30,8 +30,12 @@ export function ChallengeForecast({ active }: { active: Deposit[] }) {
 
   const result = forecastChallenge(active, today);
   return (
-    <section className="challenge-forecast" aria-labelledby="forecast-title">
-      <h2 id="forecast-title"><CalendarDays size={18} aria-hidden="true" />Previsão de conclusão</h2>
+    <details className="challenge-forecast">
+      <summary>
+        <CalendarDays size={18} aria-hidden="true" />
+        Previsão de conclusão
+        <ChevronDown size={18} aria-hidden="true" />
+      </summary>
       {result.status === "complete" && <p>Vocês chegaram à meta de R$ 20.100! 🎉</p>}
       {result.status === "early" && <p>A previsão precisa de uma semana de histórico e aportes em pelo menos dois dias diferentes nos últimos 90 dias.</p>}
       {result.status === "inactive" && <p>O desafio ficou 90 dias sem aportes. A previsão volta quando vocês riscarem números em dois dias diferentes.</p>}
@@ -47,6 +51,6 @@ export function ChallengeForecast({ active }: { active: Deposit[] }) {
           <p>Usamos os aportes válidos dos últimos {result.days} dias, incluindo os dias sem depósito na média. {result.days > 30 && "Os últimos 30 dias têm peso dobrado. "}Dividimos o valor que falta pela média diária. A previsão muda com o ritmo de vocês.</p>
         </details>
       </>}
-    </section>
+    </details>
   );
 }

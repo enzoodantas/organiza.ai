@@ -237,7 +237,7 @@ p.prepared-note > a { color:var(--primary); text-decoration:underline; text-unde
 
 .challenge-forecast {
   margin-top:20px;
-  padding:16px;
+  padding-inline:16px;
   border-radius:12px;
   background:#faf6eb;
   border:1px solid #ece1c9;
@@ -245,8 +245,20 @@ p.prepared-note > a { color:var(--primary); text-decoration:underline; text-unde
   font-size:14px;
   line-height:1.55;
 }
-.challenge-forecast h2 { display:flex; align-items:center; gap:8px; font-size:15px; margin-bottom:8px; }
-.challenge-forecast h2 svg { flex-shrink:0; }
+.challenge-forecast[open] { padding-bottom:16px; }
+.challenge-forecast > summary {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-inline:-16px;
+  padding:14px 16px;
+  font-size:15px;
+  list-style:none;
+}
+.challenge-forecast > summary::-webkit-details-marker { display:none; }
+.challenge-forecast > summary svg { flex-shrink:0; }
+.challenge-forecast > summary svg:last-child { margin-left:auto; }
+.challenge-forecast[open] > summary svg:last-child { transform:rotate(180deg); }
 .forecast-date { font-size:22px; font-weight:650; color:var(--primary); }
 .forecast-date::first-letter { text-transform:uppercase; }
 .forecast-stats { display:flex; flex-wrap:wrap; gap:12px 32px; margin-top:14px; font-size:13px; }
