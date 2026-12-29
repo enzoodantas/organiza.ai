@@ -4,6 +4,7 @@ import { useDemo } from "./demo-provider";
 import { challengeProgress, challengeTotalCents } from "@/domain/challenge";
 import { money } from "@/domain/finance";
 import { Button } from "./ui/button";
+import { ChallengeForecast } from "./challenge-forecast";
 import { ParticipantShare } from "./participant-share";
 import { Empty, PageHeading, Progress } from "./primitives";
 
@@ -47,6 +48,7 @@ export function ChallengeView() {
           <ParticipantShare name="Letícia" amount={challengeProgress(contributions, "b")} total={saved} />
           <span>{activeNumbers.size}/200 números</span>
       </div>
+      <ChallengeForecast active={contributions.filter(item => !item.reversed).map(item => ({ date: item.date, cents: item.number * 100 }))} />
       <p className="footnote">O desafio acumula os valores dos números riscados, sem alterar o Saldo livre nem criar receitas ou despesas. Os números voltam ao estado inicial após recarregar a página.</p>
     </section>
     <div className="finance-columns mt-6">

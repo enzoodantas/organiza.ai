@@ -9,6 +9,7 @@ import { moneyFromCents } from "@/domain/finance";
 import { type NumberContribution } from "@/lib/finance/records";
 import { LelecoinIcon } from "./lelecoin";
 import { Button } from "./ui/button";
+import { ChallengeForecast } from "./challenge-forecast";
 import { ParticipantShare } from "./participant-share";
 import { Empty, PageHeading, Progress } from "./primitives";
 
@@ -102,6 +103,7 @@ export function RealChallengeView({ relationshipId, names, initialContributions,
           })}
           <span>{activeSlots.size}/200 números</span>
       </div>
+      <ChallengeForecast active={active.map(item => ({ date: item.created_at, cents: Number(item.amount_cents) }))} />
       <section className="prepared-note challenge-reward mt-4" aria-labelledby="challenge-reward-title">
         <h2 id="challenge-reward-title"><LelecoinIcon />Lelecoins do desafio</h2>
         <div>
