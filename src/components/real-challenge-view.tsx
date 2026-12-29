@@ -9,6 +9,7 @@ import { moneyFromCents } from "@/domain/finance";
 import { type NumberContribution } from "@/lib/finance/records";
 import { LelecoinIcon } from "./lelecoin";
 import { Button } from "./ui/button";
+import { ParticipantShare } from "./participant-share";
 import { Empty, PageHeading, Progress } from "./primitives";
 
 export function RealChallengeView({ relationshipId, names, initialContributions, initialCampaignId }: {
@@ -93,7 +94,14 @@ export function RealChallengeView({ relationshipId, names, initialContributions,
     <section className="panel">
       <div className="goal-value"><strong>{moneyFromCents(saved)}</strong><span>de {moneyFromCents(challengeTotalCents)}</span></div>
       <Progress value={Number(saved) / challengeTotalCents * 100} label="Progresso conjunto" />
-      <div className="participant-progress">{Object.entries(names).map(([id, name]) => <span key={id}>{name}: <strong>{moneyFromCents(active.filter(item => item.participant_id === id).reduce((sum, item) => sum + BigInt(item.amount_cents), 0n))}</strong></span>)}<span>{activeSlots.size}/200 números</span></div>
+      <div className="participant-progress">
+          {Object.entries(names).map(([id, name]) => {
+            const amount = active.filter(item => item.participant_id === id)
+              .reduce((sum, item) => sum + BigInt(item.amount_cents), 0n);
+            return <ParticipantShare key={id} name={name} amount={Number(amount)} total={Number(saved)} />;
+          })}
+          <span>{activeSlots.size}/200 números</span>
+      </div>
       <section className="prepared-note challenge-reward mt-4" aria-labelledby="challenge-reward-title">
         <h2 id="challenge-reward-title"><LelecoinIcon />Lelecoins do desafio</h2>
         <div>

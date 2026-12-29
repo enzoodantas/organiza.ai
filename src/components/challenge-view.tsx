@@ -4,6 +4,7 @@ import { useDemo } from "./demo-provider";
 import { challengeProgress, challengeTotalCents } from "@/domain/challenge";
 import { money } from "@/domain/finance";
 import { Button } from "./ui/button";
+import { ParticipantShare } from "./participant-share";
 import { Empty, PageHeading, Progress } from "./primitives";
 
 export function ChallengeView() {
@@ -41,7 +42,11 @@ export function ChallengeView() {
     <section className="panel">
       <div className="goal-value"><strong>{money(saved)}</strong><span>de {money(challengeTotalCents)}</span></div>
       <Progress value={saved / challengeTotalCents * 100} label="Progresso conjunto" />
-      <div className="participant-progress"><span>Enzo: <strong>{money(challengeProgress(contributions, "a"))}</strong></span><span>Letícia: <strong>{money(challengeProgress(contributions, "b"))}</strong></span><span>{activeNumbers.size}/200 números</span></div>
+      <div className="participant-progress">
+          <ParticipantShare name="Enzo" amount={challengeProgress(contributions, "a")} total={saved} />
+          <ParticipantShare name="Letícia" amount={challengeProgress(contributions, "b")} total={saved} />
+          <span>{activeNumbers.size}/200 números</span>
+      </div>
       <p className="footnote">O desafio acumula os valores dos números riscados, sem alterar o Saldo livre nem criar receitas ou despesas. Os números voltam ao estado inicial após recarregar a página.</p>
     </section>
     <div className="finance-columns mt-6">

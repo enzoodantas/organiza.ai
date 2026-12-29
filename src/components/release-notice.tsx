@@ -6,7 +6,7 @@ import { CURRENT_RELEASE } from "@/domain/releases";
 import { browserClient } from "@/lib/supabase/client";
 import { Button } from "./ui/button";
 
-export function ReleaseNotice({ initialRead }: { initialRead: boolean }) {
+export function ReleaseNotice({ initialRead, giftCoins }: { initialRead: boolean; giftCoins?: number }) {
   const [read, setRead] = useState(initialRead);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -21,13 +21,12 @@ export function ReleaseNotice({ initialRead }: { initialRead: boolean }) {
     finally { setBusy(false); }
   }
   return <section className="panel release-notice mb-6" aria-labelledby="release-notice-title">
-    <span className="small-tag">NOVA VERSÃO · NOVIDADES PARA VOCÊS</span>
-    <h2 id="release-notice-title" className="mt-3">Dinheiro livre, desafio e novos companheiros.</h2>
+    <h2 id="release-notice-title">Feliz Natal! 🎄</h2>
+    {giftCoins && <p className="mt-3">Você ganhou <strong>{giftCoins} lelecoins</strong> de presente! Elas já estão na sua carteira.</p>}
+    <p className="mt-3">Que cada passo de vocês dois aproxime o dia do sim. ❤️</p>
     <ul className="release-notice-list">
-      <li>O Saldo livre é para passeios, compras e outros usos. Riscar números soma apenas no desafio.</li>
-      <li>O guarda-roupa ganhou uma tela própria para experimentar, comprar e vestir usando lelecoins.</li>
-      <li>A raposinha chegou! Agora são cinco mascotes para escolher.</li>
-      <li>O guarda-roupa ganhou o vestido da Bela, o traje do Wolverine e a roupa do Mickey.</li>
+      <li>A arara colorida chegou com três conjuntos novos para todos os mascotes.</li>
+      <li>O Desafio agora mostra a participação de cada um no total que vocês juntaram.</li>
     </ul>
     <div className="mt-4 flex flex-wrap items-center gap-4"><Button disabled={busy} onClick={() => void dismiss()}>{busy ? "Salvando…" : "Entendi"}</Button><Link className="underline" href="/mascotes">Ver mascotes e roupas</Link></div>
     {error && <p role="alert" className="form-error mt-3">{error}</p>}

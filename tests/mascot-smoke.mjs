@@ -80,7 +80,7 @@ try {
   await page.goto("http://127.0.0.1:3000/mascotes");
   await page.getByRole("link", { name: "Abrir guarda-roupa", exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: /Experimentar/ }).count(), 0);
-  for (const species of ["rabbit", "alligator", "fox", "dog", "fox"]) {
+  for (const species of ["rabbit", "alligator", "macaw", "fox", "dog", "fox"]) {
     await page.getByLabel("Seu mascote", { exact: true }).selectOption(species);
     await page.getByRole("status").filter({ hasText: "Mascote atualizado" }).waitFor();
     await page.reload();
@@ -190,7 +190,7 @@ try {
   assert.deepEqual(errors, []);
   wallet = await checked(member.from("mascot_wallets").select("coins,xp").eq("user_id", uid).single());
   assert.deepEqual(wallet, { coins: 0, xp: 20 });
-  console.log("PASS: independent wardrobe route, lelecoin display, five species, free preview, confirmation/cancel, three costumes, owned/category filters, keyboard, equip/store/reload/dashboard and mobile/desktop; canonical coins and concurrent purchases preserved.");
+  console.log("PASS: independent wardrobe route, lelecoin display, six species, free preview, confirmation/cancel, three costumes, owned/category filters, keyboard, equip/store/reload/dashboard and mobile/desktop; canonical coins and concurrent purchases preserved.");
 } finally {
   await browser?.close();
   if (uid) {

@@ -216,3 +216,21 @@ p.prepared-note > a { color:var(--primary); text-decoration:underline; text-unde
   .mascot-hearts>span { display:none; }
   .mascot-hearts>span:first-child { display:block; transform:translate(-50%,-130%); }
 }
+
+.participant-share {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  overflow-wrap:anywhere;
+  color:#52634c;
+  font-size:13px;
+}
+.share-percent {
+  padding:3px 8px;
+  border-radius:12px;
+  background:#eaf0e0;
+  color:var(--primary);
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}

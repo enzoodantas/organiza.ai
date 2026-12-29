@@ -8,9 +8,9 @@ beforeEach(() => { vi.clearAllMocks(); });
 describe("aviso da versão", () => {
   it("explica as novidades e fecha somente após salvar a leitura", async () => {
     rpc.mockResolvedValue({ error: null });
-    render(<ReleaseNotice initialRead={false} />);
-    expect(screen.getByText(/Riscar números soma apenas no desafio/)).toBeVisible();
-    expect(screen.getByText(/A raposinha chegou/)).toBeVisible();
+    render(<ReleaseNotice initialRead={false} giftCoins={5} />);
+    expect(screen.getByText(/5 lelecoins/)).toBeVisible();
+    expect(screen.getByText(/A arara colorida chegou/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Entendi" }));
     await waitFor(() => expect(screen.queryByRole("button")).not.toBeInTheDocument());
     expect(rpc).toHaveBeenCalledWith("dismiss_app_announcement", { notice_version: CURRENT_RELEASE });

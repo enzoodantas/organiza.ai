@@ -46,3 +46,17 @@ it("exibe a data original de cada número no horário de Brasília, inclusive ap
   expect(within(rows[1]!).getByText("10/12/2026")).toBeVisible();
   expect(within(rows[1]!).getByText("Revertido")).toBeVisible();
 });
+
+it("calcula a participação sobre o acumulado ativo e trata o desafio vazio", () => {
+  const props = { relationshipId: "r", names: { a: "A", b: "B" }, initialCampaignId: "c" };
+  const { rerender } = render(<RealChallengeView {...props} initialContributions={[]} />);
+  expect(screen.getAllByText("0%")).toHaveLength(2);
+  const entry = { source_account_id: null, created_at: "2026-12-29T15:00:00Z", reversed_at: null };
+  rerender(<RealChallengeView key="filled" {...props} initialContributions={[
+    { ...entry, id: "1", participant_id: "a", slot: 10, amount_cents: 1000 },
+    { ...entry, id: "2", participant_id: "b", slot: 20, amount_cents: 2000 },
+    { ...entry, id: "3", participant_id: "a", slot: 30, amount_cents: 3000, reversed_at: entry.created_at },
+  ]} />);
+  expect(screen.getByText("33,33%")).toBeVisible();
+  expect(screen.getByText("66,67%")).toBeVisible();
+});

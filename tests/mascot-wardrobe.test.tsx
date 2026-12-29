@@ -37,9 +37,9 @@ describe("mascotes e economia virtual", () => {
     expect(screen.getByRole("img", { name: `Mascote ${mascotNames[animal].toLocaleLowerCase("pt-BR")} de Pessoa fictícia` })).toBeVisible();
   });
 
-  it("oferece cinco espécies e salva a raposinha preservando o fluxo de atualização", async () => {
+  it("oferece seis espécies e salva a raposinha preservando o fluxo de atualização", async () => {
     render(<MascotWardrobe {...props} />);
-    expect(screen.getAllByRole("option")).toHaveLength(5);
+    expect(screen.getAllByRole("option")).toHaveLength(6);
     fireEvent.change(screen.getByLabelText("Seu mascote"), { target: { value: "fox" } });
     expect(await screen.findByRole("status")).toHaveTextContent("Mascote atualizado");
     expect(rpc).toHaveBeenCalledWith("select_mascot", { target_species: "fox" });
@@ -104,4 +104,13 @@ describe("mascotes e economia virtual", () => {
     expect(screen.getByRole("status")).not.toHaveTextContent("moedas");
     expect(rpc).toHaveBeenCalledWith("complete_mascot_review");
   });
+});
+
+it.each(["sailor_set", "christmas_set", "starlight_set"])("combina %s com a arara e respeita o acessório escolhido", item => {
+  const { container, rerender } = render(<Mascot animal="macaw" items={[item]} />);
+  expect(container.querySelector("[data-headwear]")).toHaveAttribute("data-headwear", item);
+  rerender(<Mascot animal="macaw" items={[item, "sun_hat"]} />);
+  expect(container.querySelectorAll("[data-headwear]")).toHaveLength(1);
+  expect(container.querySelector("[data-headwear]")).toHaveAttribute("data-headwear", "sun_hat");
+  expect(container.querySelector("[data-outfit]")).toHaveAttribute("data-outfit", item);
 });
